@@ -1,0 +1,97 @@
+package com.petadoption.pet.service.impl;
+
+import com.petadoption.pet.Mappers.PetMapper;
+import com.petadoption.pet.dto.request.PetRequest;
+import com.petadoption.pet.dto.response.PetResponse;
+import com.petadoption.pet.entity.Pet;
+import com.petadoption.pet.enums.AdoptionStatus;
+import com.petadoption.pet.enums.HealthStatus;
+import com.petadoption.pet.repository.PetRepository;
+import com.petadoption.pet.service.PetService;
+import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PetServiceImpl implements PetService {
+    private final PetRepository petRepository;
+    private final PetMapper petMapper;
+    public PetServiceImpl(PetRepository petRepository, PetMapper petMapper) {
+        this.petRepository = petRepository;
+        this.petMapper = petMapper;
+    }
+
+    @Override
+    public PetResponse createPet(PetRequest petRequest) {
+        Pet pet=petMapper.toPetEntity(petRequest);
+        if(pet==null){
+            throw new IllegalArgumentException("Invalid pet data");
+        }
+        petRepository.save(pet);
+        return petMapper.toPetResponse(pet);
+
+    }
+
+    @Override
+    public PetResponse updatePet(Long petId, PetRequest petRequest) {
+        Pet pet=petRepository.findByPetId(petId).get();
+        if(petRepository.findByPetId(petId).isEmpty()){
+            throw new IllegalArgumentException("Pet not found");
+        }
+        pet.setPetName(petRequest.getPetName());
+        pet.setPetType(petRequest.getPetType());
+        pet.setPetBreed(petRequest.getPetBreed());
+        pet.setAgeInMonths(petRequest.getAgeInMonths());
+        pet.setAdoptionStatus(petRequest.getAdoptionStatus());
+        pet.setHealthStatus(petRequest.getHealthStatus());
+        pet.setVaccinationStatus(petRequest.getVaccinationStatus());
+        pet.setPhotoUrl(petRequest.getPhotoUrl());
+        petRepository.save(pet);
+        return petMapper.toPetResponse(pet);
+    }
+
+    @Override
+    public PetResponse getPetById(Long petId) {
+        Pet pet=petRepository.findByPetId(petId).get();
+        if(petRepository.findByPetId(petId).isEmpty()){
+            throw new IllegalArgumentException("Pet not found");
+        }
+        return petMapper.toPetResponse(pet);
+    }
+
+    @Override
+    @Transactional
+    public void deletePet(Long petId) {
+        if(petRepository.findByPetId(petId).isEmpty()){
+            throw new IllegalArgumentException("Pet not found");
+        }
+        petRepository.deleteByPetId(petId);
+
+    }
+
+    @Override
+    public PetResponse updateAdoptionStatus(Long petId,  AdoptionStatus adoptionStatus) {
+        Pet pet=petRepository.findByPetId(petId).get();
+        if(petRepository.findByPetId(petId).isEmpty()){
+            throw new IllegalArgumentException("Pet not found");
+        }
+        pet.setAdoptionStatus(adoptionStatus);
+        petRepository.save(pet);
+        return petMapper.toPetResponse(pet);
+    }
+
+    @Override
+    public PetResponse updateHealthStatus(Long petId, HealthStatus healthStatus) {
+        Pet pet=petRepository.findByPetId(petId).get();
+        if(petRepository.findByPetId(petId).isEmpty()){
+            throw new IllegalArgumentException("Pet not found");
+        }
+        pet.setHealthStatus(healthStatus);
+        petRepository.save(pet);
+        return petMapper.toPetResponse(pet);
+    }
+
+    @Override
+    public PetResponse updatePetImage(Long petId, String photoUrl) {
+        return null;
+    }
+}
