@@ -15,6 +15,7 @@ public interface PetService {
     void deletePet(Long petId);
     PetResponse updateAdoptionStatus(Long petId, AdoptionStatus adoptionStatus);
     PetResponse updateHealthStatus(Long petId, HealthStatus healthStatus);
+    PetResponse updateVacciantionStatus(Long petId, VaccinationStatus vaccinationStatus);
     PetResponse updatePetImage(Long petId, String photoUrl);
     Page<PetResponse> getAll(int page, int size);
     Page<PetResponse> getByHealthStatus(HealthStatus healthStatus,int page, int size);

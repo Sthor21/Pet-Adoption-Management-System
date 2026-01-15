@@ -63,6 +63,14 @@ public class PetController {
         return ResponseEntity.ok(response);
     }
 
+    @PatchMapping("/{petId}/vaccination/vaccination-status")
+    public ResponseEntity<PetResponse> updateVaccinationStatus(
+            @PathVariable Long petId,
+            @RequestParam VaccinationStatus vaccinationStatus) {
+        PetResponse response = petService.updateVacciantionStatus(petId, vaccinationStatus);
+        return ResponseEntity.ok(response);
+    }
+
     @PatchMapping("/{petId}/photo")
     public ResponseEntity<PetResponse> updatePetImage(
             @PathVariable Long petId,

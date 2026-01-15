@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Pet Health Certificate</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            line-height: 1.6;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            margin: 0;
+            color: #2c3e50;
+        }
+        .section {
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-weight: bold;
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .footer {
+            margin-top: 50px;
+            border-top: 2px solid #333;
+            padding-top: 20px;
+        }
+        .signature {
+            margin-top: 40px;
+        }
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .status-up-to-date {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .status-overdue {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .fit-for-adoption {
+            color: #28a745;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>🐾 Pet Health Certificate 🐾</h1>
+    <p style="font-size: 14px; color: #666;">Official Health Assessment Document</p>
+    <p><strong>Certificate No:</strong> <span th:text="${certificateNumber}">CERT-20240115-ABC123</span></p>
+    <p><strong>Issued Date:</strong> <span th:text="${#temporals.format(issuedDate, 'dd-MMM-yyyy')}">15-Jan-2024</span></p>
+</div>
+
+<!-- Pet Information -->
+<div class="section">
+    <div class="section-title">📋 Pet Information</div>
+    <table>
+        <tr>
+            <th style="width: 30%;">Name</th>
+            <td th:text="${petName}">Buddy</td>
+        </tr>
+        <tr>
+            <th>Type</th>
+            <td th:text="${petType}">Dog</td>
+        </tr>
+        <tr>
+            <th>Breed</th>
+            <td th:text="${petBreed}">Golden Retriever</td>
+        </tr>
+        <tr>
+            <th>Age</th>
+            <td><span th:text="${ageInMonths}">24</span> months</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Vaccination Status -->
+<div class="section">
+    <div class="section-title">💉 Vaccination Status</div>
+    <table>
+        <tr>
+            <th style="width: 30%;">Last Vaccination</th>
+            <td th:text="${lastVaccinationDate != null ? #temporals.format(lastVaccinationDate, 'dd-MMM-yyyy') : 'Not vaccinated'}">01-Jan-2024</td>
+        </tr>
+        <tr>
+            <th>Next Due Date</th>
+            <td th:text="${nextVaccinationDue != null ? #temporals.format(nextVaccinationDue, 'dd-MMM-yyyy') : 'N/A'}">01-Jan-2025</td>
+        </tr>
+        <tr>
+            <th>Status</th>
+            <td>
+                    <span th:text="${vaccinationStatus}"
+                          th:class="${vaccinationStatus == 'UP_TO_DATE' ? 'status-badge status-up-to-date' : 'status-badge status-overdue'}">
+                        UP_TO_DATE
+                    </span>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- Medical History (Last 6 Months) -->
+<div class="section">
+    <div class="section-title">🏥 Medical History (Past 6 Months)</div>
+    <div th:if="${recentMedicalRecords != null and !recentMedicalRecords.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Complaint</th>
+                <th>Status</th>
+                <th>Notes</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="record : ${recentMedicalRecords}">
+                <td th:text="${#temporals.format(record.visitDate, 'dd-MMM-yyyy')}">15-Jan-2024</td>
+                <td th:text="${record.chiefComplaint}">Regular checkup</td>
+                <td th:text="${record.healthStatus}">HEALTHY</td>
+                <td th:text="${record.notes ?: 'No notes'}">All normal</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${recentMedicalRecords == null or recentMedicalRecords.isEmpty()}"
+       style="color: #666; font-style: italic;">
+        No medical records in the past 6 months. Pet appears to be in good health.
+    </p>
+</div>
+
+<!-- Overall Health Assessment -->
+<div class="section">
+    <div class="section-title">✅ Overall Health Assessment</div>
+    <div style="padding: 20px; background-color: #f8f9fa; border-left: 4px solid #28a745;">
+        <p><strong>Status:</strong> <span th:text="${overallHealthStatus}" class="fit-for-adoption">FIT FOR ADOPTION</span></p>
+        <p style="margin-top: 15px;">
+            This pet has been thoroughly examined and is deemed healthy and suitable for adoption.
+            All vaccinations are up to date, and there are no medical concerns that would prevent adoption.
+        </p>
+    </div>
+</div>
+
+<!-- Footer with Vet Signature -->
+<div class="footer">
+    <div class="signature">
+        <p><strong>Certified by:</strong></p>
+        <p style="font-size: 18px; margin: 10px 0;" th:text="${issuedByVetName}">Dr. Jane Smith</p>
+        <p>License No: <span th:text="${vetLicenseNumber}">VET-12345</span></p>
+        <p>Date: <span th:text="${#temporals.format(issuedDate, 'dd-MMM-yyyy')}">15-Jan-2024</span></p>
+        <br/>
+        <p style="margin-top: 30px;">_______________________________</p>
+        <p style="font-size: 14px; color: #666;">Veterinarian Signature</p>
+    </div>
+
+    <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #ccc; font-size: 12px; color: #666;">
+        <p><strong>Note:</strong> This certificate is valid for adoption purposes and confirms that the pet meets health and vaccination requirements. Any future health concerns should be addressed by a licensed veterinarian.</p>
+    </div>
+</div>
+</body>
+</html>

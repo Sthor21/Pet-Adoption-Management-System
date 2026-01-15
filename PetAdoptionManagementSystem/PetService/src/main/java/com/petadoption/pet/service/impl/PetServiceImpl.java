@@ -94,6 +94,17 @@ public class PetServiceImpl implements PetService {
     }
 
     @Override
+    public PetResponse updateVacciantionStatus(Long petId, VaccinationStatus vaccinationStatus) {
+        Pet pet=petRepository.findByPetId(petId).get();
+        if(petRepository.findByPetId(petId).isEmpty()){
+            throw new IllegalArgumentException("Pet not found");
+        }
+        pet.setVaccinationStatus(vaccinationStatus);
+        petRepository.save(pet);
+        return petMapper.toPetResponse(pet);
+    }
+
+    @Override
     public PetResponse updatePetImage(Long petId, String photoUrl) {
         Pet pet=petRepository.findByPetId(petId).get();
         if(petRepository.findByPetId(petId).isEmpty()){
