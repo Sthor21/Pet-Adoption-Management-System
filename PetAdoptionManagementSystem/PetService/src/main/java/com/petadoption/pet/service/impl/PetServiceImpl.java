@@ -6,9 +6,12 @@ import com.petadoption.pet.dto.response.PetResponse;
 import com.petadoption.pet.entity.Pet;
 import com.petadoption.pet.enums.AdoptionStatus;
 import com.petadoption.pet.enums.HealthStatus;
+import com.petadoption.pet.enums.VaccinationStatus;
 import com.petadoption.pet.repository.PetRepository;
 import com.petadoption.pet.service.PetService;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -92,6 +95,40 @@ public class PetServiceImpl implements PetService {
 
     @Override
     public PetResponse updatePetImage(Long petId, String photoUrl) {
-        return null;
+        Pet pet=petRepository.findByPetId(petId).get();
+        if(petRepository.findByPetId(petId).isEmpty()){
+            throw new IllegalArgumentException("Pet not found");
+        }
+        pet.setPhotoUrl(photoUrl);
+        petRepository.save(pet);
+        return petMapper.toPetResponse(pet);
+    }
+
+    @Override
+    public Page<PetResponse> getAll(int page, int size) {
+        Pageable pageable = Pageable.ofSize(size).withPage(page);
+        Page<Pet> petPage = petRepository.findAll(pageable);
+        return petPage.map(petMapper::toPetResponse);
+    }
+
+    @Override
+    public Page<PetResponse> getByHealthStatus(HealthStatus healthStatus, int page, int size) {
+        Pageable pageable = Pageable.ofSize(size).withPage(page);
+        Page<Pet> petPage = petRepository.findByHealthStatus(healthStatus,pageable);
+        return petPage.map(petMapper::toPetResponse);
+    }
+
+    @Override
+    public Page<PetResponse> getByAdoptionStatus(AdoptionStatus adoptionStatus, int page, int size) {
+        Pageable pageable = Pageable.ofSize(size).withPage(page);
+        Page<Pet> petPage = petRepository.findByAdoptionStatus(adoptionStatus,pageable);
+        return petPage.map(petMapper::toPetResponse);
+    }
+
+    @Override
+    public Page<PetResponse> getByVaccinationStatus(VaccinationStatus vaccinationStatus, int page, int size) {
+        Pageable pageable = Pageable.ofSize(size).withPage(page);
+        Page<Pet> petPage = petRepository.findByVaccinationStatus(vaccinationStatus,pageable);
+        return petPage.map(petMapper::toPetResponse);
     }
 }
