@@ -203,8 +203,13 @@ public class AdopterServiceImpl implements AdopterService {
         adopter.setNotes((adopter.getNotes() != null ? adopter.getNotes() + "\n" : "") +
                 "BLACKLISTED: " + reason + " on " + LocalDate.now());
         adopter = adopterRepository.save(adopter);
-
-        // TODO: Auto-reject all pending adoption requests via Adoption Service
+        // Auto-reject all pending adoption requests
+        List<AdoptionResponse> responses = adoptionServiceClient.getRequestsByAdopter(adopterId).getBody();
+        for(AdoptionResponse response : responses) {
+            if (response.getStatus() == AdoptionRequestStatus.PENDING) {
+                adoptionServiceClient.cancelAdoptionRequest(response.getRequestId(), response.getAdopterId());
+            }
+        }
         // adoptionServiceClient.rejectAllPendingRequests(adopterId, "Adopter blacklisted");
         return adopterMapper.toResponse(adopter);
     }
