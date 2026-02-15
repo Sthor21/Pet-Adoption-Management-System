@@ -1,6 +1,6 @@
 package com.petadoption.medical.service;
-import com.petadoption.medical.dto.request.MedicalRecordRequest;
-import com.petadoption.medical.dto.response.MedicalRecordResponse;
+import com.petadoption.contracts.dtos.request.MedicalRecordRequest;
+import com.petadoption.contracts.dtos.response.MedicalRecordResponse;
 import java.time.LocalDate;
 import java.util.List;
 

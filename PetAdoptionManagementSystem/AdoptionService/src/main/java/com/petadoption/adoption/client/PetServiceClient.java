@@ -1,6 +1,6 @@
 package com.petadoption.adoption.client;
 
-import com.petadoption.adoption.enums.PetAdoptionStatus;
+import com.petadoption.contracts.enums.PetAdoptionStatus;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,12 +1,14 @@
 package com.petadoption.pet.service.impl;
 
+import com.petadoption.contracts.dtos.response.ValidationResponse;
 import com.petadoption.pet.Mappers.PetMapper;
-import com.petadoption.pet.dto.request.PetRequest;
-import com.petadoption.pet.dto.response.PetResponse;
+import com.petadoption.contracts.dtos.request.PetRequest;
+import com.petadoption.contracts.dtos.response.PetResponse;
+import com.petadoption.pet.client.ValidationClient;
 import com.petadoption.pet.entity.Pet;
-import com.petadoption.pet.enums.AdoptionStatus;
-import com.petadoption.pet.enums.HealthStatus;
-import com.petadoption.pet.enums.VaccinationStatus;
+import com.petadoption.contracts.enums.AdoptionStatus;
+import com.petadoption.contracts.enums.HealthStatus;
+import com.petadoption.contracts.enums.VaccinationStatus;
 import com.petadoption.pet.repository.PetRepository;
 import com.petadoption.pet.service.PetService;
 import jakarta.transaction.Transactional;
@@ -18,13 +20,19 @@ import org.springframework.stereotype.Service;
 public class PetServiceImpl implements PetService {
     private final PetRepository petRepository;
     private final PetMapper petMapper;
-    public PetServiceImpl(PetRepository petRepository, PetMapper petMapper) {
+    private final ValidationClient validationClient;
+    public PetServiceImpl(PetRepository petRepository, PetMapper petMapper, ValidationClient validationClient) {
         this.petRepository = petRepository;
         this.petMapper = petMapper;
+        this.validationClient = validationClient;
     }
 
     @Override
     public PetResponse createPet(PetRequest petRequest) {
+        ValidationResponse response = validationClient.validatePet(petMapper.toPetValidationRequest(petRequest));
+        if(!response.isValid()){
+            throw new IllegalArgumentException("Invalid pet data: " + String.join(", ", response.getErrors()));
+        }
         Pet pet=petMapper.toPetEntity(petRequest);
         if(pet==null){
             throw new IllegalArgumentException("Invalid pet data");

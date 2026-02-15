@@ -1,7 +1,7 @@
 package com.petadoption.medical.controller;
 
-import com.petadoption.medical.dto.request.MedicalRecordRequest;
-import com.petadoption.medical.dto.response.MedicalRecordResponse;
+import com.petadoption.contracts.dtos.request.MedicalRecordRequest;
+import com.petadoption.contracts.dtos.response.MedicalRecordResponse;
 import com.petadoption.medical.service.MedicalRecordService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

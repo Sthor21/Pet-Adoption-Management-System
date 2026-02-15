@@ -1,8 +1,8 @@
 package com.petadoption.medical.service.impl;
-import com.petadoption.medical.dto.request.VetRequest;
-import com.petadoption.medical.dto.response.VetResponse;
+import com.petadoption.contracts.dtos.request.VetRequest;
+import com.petadoption.contracts.dtos.response.VetResponse;
 import com.petadoption.medical.entity.Vet;
-import com.petadoption.medical.enums.VetStatus;
+import com.petadoption.contracts.enums.VetStatus;
 import com.petadoption.medical.mapper.VetMapper;
 import com.petadoption.medical.repository.VetRepository;
 import com.petadoption.medical.service.VetService;

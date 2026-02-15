@@ -1,7 +1,7 @@
 package com.petadoption.pet.service;
 
-    import com.petadoption.pet.dto.request.DailyObservationRequest;
-    import com.petadoption.pet.dto.response.DailyObservationResponse;
+    import com.petadoption.contracts.dtos.request.DailyObservationRequest;
+    import com.petadoption.contracts.dtos.response.DailyObservationResponse;
     import com.petadoption.pet.entity.DailyObservation;
 
     import java.time.LocalDate;

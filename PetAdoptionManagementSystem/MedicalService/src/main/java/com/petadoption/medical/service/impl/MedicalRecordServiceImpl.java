@@ -1,15 +1,14 @@
 package com.petadoption.medical.service.impl;
 
 import com.petadoption.medical.client.PetServiceClient;
-import com.petadoption.medical.dto.request.MedicalRecordRequest;
-import com.petadoption.medical.dto.response.MedicalRecordResponse;
+import com.petadoption.contracts.dtos.request.MedicalRecordRequest;
+import com.petadoption.contracts.dtos.response.MedicalRecordResponse;
 import com.petadoption.medical.entity.MedicalRecord;
-import com.petadoption.medical.enums.HealthStatus;
+import com.petadoption.contracts.enums.HealthStatus;
 import com.petadoption.medical.mapper.MedicalRecordMapper;
 import com.petadoption.medical.repository.MedicalRecordRepository;
 import com.petadoption.medical.repository.VetRepository;
 import com.petadoption.medical.service.MedicalRecordService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;

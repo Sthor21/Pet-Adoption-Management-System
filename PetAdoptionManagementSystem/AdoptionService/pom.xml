@@ -33,6 +33,11 @@
 
 
 	<dependencies>
+		<dependency>
+			<groupId>com.petadoption</groupId>
+			<artifactId>pet-adoption-contracts</artifactId>
+			<version>1.0.0</version>
+		</dependency>
 		<!-- Web -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

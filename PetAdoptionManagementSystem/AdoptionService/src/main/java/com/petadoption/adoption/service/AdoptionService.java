@@ -1,8 +1,8 @@
 package com.petadoption.adoption.service;
-import com.petadoption.adoption.dto.request.AdoptionRequestDto;
-import com.petadoption.adoption.dto.request.ApprovalRequest;
-import com.petadoption.adoption.dto.response.AdoptionResponse;
-import com.petadoption.adoption.enums.AdoptionRequestStatus;
+import com.petadoption.contracts.dtos.request.AdoptionRequestDto;
+import com.petadoption.contracts.dtos.request.ApprovalRequest;
+import com.petadoption.contracts.dtos.response.AdoptionResponse;
+import com.petadoption.contracts.enums.AdoptionRequestStatus;
 import java.time.LocalDate;
 import java.util.List;
 

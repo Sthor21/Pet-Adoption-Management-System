@@ -1,7 +1,6 @@
 package com.petadoption.adopter.client;
 
-import com.petadoption.adopter.dto.response.AdoptionHistorySummary;
-import com.petadoption.adopter.dto.response.AdoptionResponse;
+import com.petadoption.contracts.dtos.response.AdoptionResponse;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,9 +1,9 @@
 package com.petadoption.adoption.controller;
 
-import com.petadoption.adoption.dto.request.AdoptionRequestDto;
-import com.petadoption.adoption.dto.request.ApprovalRequest;
-import com.petadoption.adoption.dto.response.AdoptionResponse;
-import com.petadoption.adoption.enums.AdoptionRequestStatus;
+import com.petadoption.contracts.dtos.request.AdoptionRequestDto;
+import com.petadoption.contracts.dtos.request.ApprovalRequest;
+import com.petadoption.contracts.dtos.response.AdoptionResponse;
+import com.petadoption.contracts.enums.AdoptionRequestStatus;
 import com.petadoption.adoption.service.AdoptionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,9 +1,9 @@
 package com.petadoption.adopter.Services;
-import com.petadoption.adopter.dto.request.AdopterRegistrationRequest;
-import com.petadoption.adopter.dto.request.AdopterUpdateRequest;
-import com.petadoption.adopter.dto.request.PreferenceUpdateRequest;
-import com.petadoption.adopter.dto.response.AdopterResponse;
-import com.petadoption.adopter.enums.AdopterStatus;
+import com.petadoption.contracts.dtos.request.AdopterRegistrationRequest;
+import com.petadoption.contracts.dtos.request.AdopterUpdateRequest;
+import com.petadoption.contracts.dtos.request.PreferenceUpdateRequest;
+import com.petadoption.contracts.dtos.response.AdopterResponse;
+import com.petadoption.contracts.enums.AdopterStatus;
 import org.springframework.data.domain.Page;
 
 import java.time.LocalDate;

@@ -1,8 +1,8 @@
 package com.petadoption.pet.entity;
 
-import com.petadoption.pet.enums.AdoptionStatus;
-import com.petadoption.pet.enums.HealthStatus;
-import com.petadoption.pet.enums.VaccinationStatus;
+import com.petadoption.contracts.enums.AdoptionStatus;
+import com.petadoption.contracts.enums.HealthStatus;
+import com.petadoption.contracts.enums.VaccinationStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

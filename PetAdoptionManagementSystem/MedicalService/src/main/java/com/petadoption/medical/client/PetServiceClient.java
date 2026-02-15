@@ -1,8 +1,7 @@
 package com.petadoption.medical.client;
-
-import com.petadoption.medical.dto.response.PetResponse;
-import com.petadoption.medical.enums.HealthStatus;
-import com.petadoption.medical.enums.VaccinationStatus;
+import com.petadoption.contracts.dtos.response.PetResponse;
+import com.petadoption.contracts.enums.HealthStatus;
+import com.petadoption.contracts.enums.VaccinationStatus;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

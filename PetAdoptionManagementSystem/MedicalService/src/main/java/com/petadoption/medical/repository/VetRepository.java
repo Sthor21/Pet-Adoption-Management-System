@@ -1,6 +1,6 @@
 package com.petadoption.medical.repository;
 import com.petadoption.medical.entity.Vet;
-import com.petadoption.medical.enums.VetStatus;
+import com.petadoption.contracts.enums.VetStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.petadoption.medical.controller;
 
-import com.petadoption.medical.dto.response.HealthCertificateData;
+import com.petadoption.contracts.dtos.response.HealthCertificateData;
 import com.petadoption.medical.service.HealthCertificateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
@@ -11,7 +11,7 @@ import java.io.IOException;
 
 @RestController
 @RequestMapping("/medical-service/health-certificates")
-public class HealthCertificateController {
+public class     HealthCertificateController {
 
     private final HealthCertificateService healthCertificateService;
 

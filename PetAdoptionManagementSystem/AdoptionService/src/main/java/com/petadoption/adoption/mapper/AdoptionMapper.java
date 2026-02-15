@@ -1,7 +1,7 @@
 package com.petadoption.adoption.mapper;
 
-import com.petadoption.adoption.dto.request.AdoptionRequestDto;
-import com.petadoption.adoption.dto.response.AdoptionResponse;
+import com.petadoption.contracts.dtos.request.AdoptionRequestDto;
+import com.petadoption.contracts.dtos.response.AdoptionResponse;
 import com.petadoption.adoption.entity.AdoptionRequest;
 import org.springframework.stereotype.Component;
 

@@ -1,7 +1,7 @@
 package com.petadoption.adopter.repository;
 
 import com.petadoption.adopter.entity.Adopter;
-import com.petadoption.adopter.enums.AdopterStatus;
+import com.petadoption.contracts.enums.AdopterStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,7 +1,7 @@
 package com.petadoption.pet.controller;
 
-import com.petadoption.pet.dto.request.DailyObservationRequest;
-import com.petadoption.pet.dto.response.DailyObservationResponse;
+import com.petadoption.contracts.dtos.request.DailyObservationRequest;
+import com.petadoption.contracts.dtos.response.DailyObservationResponse;
 import com.petadoption.pet.service.DailyObservationService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;

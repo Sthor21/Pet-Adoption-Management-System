@@ -1,8 +1,8 @@
 package com.petadoption.medical.controller;
 
-import com.petadoption.medical.dto.request.VaccinationRecordRequest;
-import com.petadoption.medical.dto.response.VaccinationRecordResponse;
-import com.petadoption.medical.enums.VaccinationStatus;
+import com.petadoption.contracts.dtos.request.VaccinationRecordRequest;
+import com.petadoption.contracts.dtos.response.VaccinationRecordResponse;
+import com.petadoption.contracts.enums.VaccinationStatus;
 import com.petadoption.medical.service.VaccinationRecordService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

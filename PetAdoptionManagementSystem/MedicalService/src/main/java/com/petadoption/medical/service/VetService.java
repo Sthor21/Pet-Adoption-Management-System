@@ -1,8 +1,8 @@
 package com.petadoption.medical.service;
 
-import com.petadoption.medical.dto.request.VetRequest;
-import com.petadoption.medical.dto.response.VetResponse;
-import com.petadoption.medical.enums.VetStatus;
+import com.petadoption.contracts.dtos.request.VetRequest;
+import com.petadoption.contracts.dtos.response.VetResponse;
+import com.petadoption.contracts.enums.VetStatus;
 import java.util.List;
 
 public interface VetService {

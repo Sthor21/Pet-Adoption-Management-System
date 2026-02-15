@@ -1,7 +1,7 @@
 package com.petadoption.medical.mapper;
 
-import com.petadoption.medical.dto.request.VaccinationRecordRequest;
-import com.petadoption.medical.dto.response.VaccinationRecordResponse;
+import com.petadoption.contracts.dtos.request.VaccinationRecordRequest;
+import com.petadoption.contracts.dtos.response.VaccinationRecordResponse;
 import com.petadoption.medical.entity.VaccinationRecord;
 import com.petadoption.medical.repository.VetRepository;
 import org.springframework.stereotype.Component;

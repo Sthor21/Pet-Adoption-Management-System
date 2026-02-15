@@ -1,6 +1,6 @@
 package com.petadoption.adopter.entity;
 
-import com.petadoption.adopter.enums.AdopterStatus;
+import com.petadoption.contracts.enums.AdopterStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

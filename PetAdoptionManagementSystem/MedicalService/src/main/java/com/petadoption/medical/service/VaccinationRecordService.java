@@ -1,7 +1,7 @@
 package com.petadoption.medical.service;
-import com.petadoption.medical.dto.request.VaccinationRecordRequest;
-import com.petadoption.medical.dto.response.VaccinationRecordResponse;
-import com.petadoption.medical.enums.VaccinationStatus;
+import com.petadoption.contracts.dtos.request.VaccinationRecordRequest;
+import com.petadoption.contracts.dtos.response.VaccinationRecordResponse;
+import com.petadoption.contracts.enums.VaccinationStatus;
 import java.util.List;
 
 public interface VaccinationRecordService {

@@ -1,6 +1,6 @@
 package com.petadoption.medical.entity;
 
-import com.petadoption.medical.enums.VetStatus;
+import com.petadoption.contracts.enums.VetStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;

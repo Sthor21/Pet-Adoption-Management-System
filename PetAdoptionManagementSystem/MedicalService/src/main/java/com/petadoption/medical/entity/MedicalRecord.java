@@ -1,6 +1,6 @@
 package com.petadoption.medical.entity;
 
-import com.petadoption.medical.enums.HealthStatus;
+import com.petadoption.contracts.enums.HealthStatus;
 import jakarta.persistence.Entity;
 import jakarta.persistence.*;
 import jakarta.persistence.Table;

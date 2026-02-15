@@ -1,5 +1,5 @@
 package com.petadoption.medical.service;
-import com.petadoption.medical.dto.response.HealthCertificateData;
+import com.petadoption.contracts.dtos.response.HealthCertificateData;
 import java.io.IOException;
 
 public interface HealthCertificateService {

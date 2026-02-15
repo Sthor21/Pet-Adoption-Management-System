@@ -2,7 +2,7 @@ package com.petadoption.medical.scheduler;
 
 import com.petadoption.medical.client.PetServiceClient;
 import com.petadoption.medical.entity.VaccinationRecord;
-import com.petadoption.medical.enums.VaccinationStatus;
+import com.petadoption.contracts.enums.VaccinationStatus;
 import com.petadoption.medical.repository.VaccinationRecordRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;

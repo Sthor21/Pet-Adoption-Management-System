@@ -1,7 +1,7 @@
 package com.petadoption.medical.repository;
 
 import com.petadoption.medical.entity.MedicalRecord;
-import com.petadoption.medical.enums.HealthStatus;
+import com.petadoption.contracts.enums.HealthStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

@@ -1,7 +1,7 @@
 package com.petadoption.adoption.repository;
 
 import com.petadoption.adoption.entity.AdoptionRequest;
-import com.petadoption.adoption.enums.AdoptionRequestStatus;
+import com.petadoption.contracts.enums.AdoptionRequestStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

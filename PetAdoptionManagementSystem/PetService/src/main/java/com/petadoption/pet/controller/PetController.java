@@ -1,10 +1,10 @@
 package com.petadoption.pet.controller;
 
-import com.petadoption.pet.dto.request.PetRequest;
-import com.petadoption.pet.dto.response.PetResponse;
-import com.petadoption.pet.enums.AdoptionStatus;
-import com.petadoption.pet.enums.HealthStatus;
-import com.petadoption.pet.enums.VaccinationStatus;
+import com.petadoption.contracts.dtos.request.PetRequest;
+import com.petadoption.contracts.dtos.response.PetResponse;
+import com.petadoption.contracts.enums.AdoptionStatus;
+import com.petadoption.contracts.enums.HealthStatus;
+import com.petadoption.contracts.enums.VaccinationStatus;
 import com.petadoption.pet.service.PetService;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
