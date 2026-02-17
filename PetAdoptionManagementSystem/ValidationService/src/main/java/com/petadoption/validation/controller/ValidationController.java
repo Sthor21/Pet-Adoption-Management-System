@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/validation")
+@RequestMapping("/validation-service")
 @RequiredArgsConstructor
 public class ValidationController {
 
