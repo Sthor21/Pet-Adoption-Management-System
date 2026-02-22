@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Create Account | PawPath</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body style="background: linear-gradient(160deg, #1B4332 0%, #2D6A4F 40%, #52B788 100%);
+             min-height: 100vh; display: flex; align-items: center;
+             justify-content: center; padding: 2rem;">
+
+<div class="animate-up" style="background: white; border-radius: var(--radius-xl);
+     padding: 2.5rem; width: 100%; max-width: 560px; box-shadow: var(--shadow-lg);">
+
+    <!-- Logo -->
+    <div style="text-align:center; font-family:'Lora',serif; font-size:1.3rem;
+              font-weight:700; color:var(--clr-primary); margin-bottom:.25rem;">
+        🐾 PawPath
+    </div>
+    <div style="text-align:center; font-size:.85rem; color:var(--clr-muted); margin-bottom:1.75rem;">
+        Pet Adoption Management System
+    </div>
+
+    <h2 style="font-size:1.4rem; margin-bottom:1.5rem;">Create Account</h2>
+
+    <!-- Error Message -->
+    <div class="alert alert--error" th:if="${errorMessage}">
+        ⚠️ <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Register Form -->
+    <form th:action="@{/auth/register}" th:object="${registerRequest}" method="post" novalidate>
+
+        <!-- Name Row -->
+        <div class="form-row mb-3">
+            <div class="form-group" th:classappend="${#fields.hasErrors('fullName')} ? 'has-error'">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" th:field="*{fullName}" placeholder="Jane"/>
+                <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+            </div>
+        </div>
+
+        <!-- Username -->
+        <div class="form-group mb-3" th:classappend="${#fields.hasErrors('username')} ? 'has-error'">
+            <label for="username">Username <span class="required">*</span></label>
+            <input type="text" id="username" th:field="*{username}"
+                   placeholder="Choose a username" autocomplete="username"/>
+            <span class="field-hint">Must be unique. Used to log in.</span>
+            <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group mb-3" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+            <label for="email">Email Address <span class="required">*</span></label>
+            <input type="email" id="email" th:field="*{email}"
+                   placeholder="jane@example.com" autocomplete="email"/>
+            <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+
+        <!-- Phone -->
+        <div class="form-group mb-3" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" th:field="*{phone}" placeholder="+91 9876543210"/>
+            <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group mb-3" th:classappend="${#fields.hasErrors('password')} ? 'has-error'">
+            <label for="password">Password <span class="required">*</span></label>
+            <input type="password" id="password" th:field="*{password}"
+                   placeholder="Min 8 characters" autocomplete="new-password"/>
+            <span class="field-hint">At least 8 characters.</span>
+            <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <!-- Role -->
+        <div class="form-group mb-3" th:classappend="${#fields.hasErrors('role')} ? 'has-error'">
+            <label for="role">Register as <span class="required">*</span></label>
+            <select id="role" th:field="*{role}">
+                <option value="">— Select your role —</option>
+                <option value="ADOPTER">🏠 Adopter — I want to adopt a pet</option>
+                <option value="VOLUNTEER">🤝 Volunteer — I want to help the shelter</option>
+                <option value="STAFF">👔 Staff — I work at the shelter</option>
+                <option value="VET">🩺 Vet — I am a veterinarian</option>
+                <option value="ADMIN">⚙️ Admin — System administrator</option>
+            </select>
+            <span class="field-hint">Choose the role that matches your purpose.</span>
+            <span class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></span>
+        </div>
+
+        <!-- Role info box (shown dynamically) -->
+        <div id="role-info" style="display:none; padding:1rem; border-radius:var(--radius-sm);
+         background:var(--clr-hover); font-size:.85rem; margin-bottom:1.25rem; color:var(--clr-muted);">
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--block btn--lg">
+            Create Account →
+        </button>
+    </form>
+
+    <hr class="divider"/>
+
+    <p class="text-sm text-muted" style="text-align:center; margin-bottom:.75rem;">
+        Already have an account?
+    </p>
+    <a th:href="@{/auth/login}" class="btn btn--ghost btn--block">Sign In</a>
+
+</div>
+
+<!-- Role description helper -->
+<script>
+    const roleDescriptions = {
+        'ADOPTER':   '🏠 As an Adopter you can browse pets, submit adoption requests, and track your adoption status.',
+        'VOLUNTEER': '🤝 As a Volunteer you can log daily pet observations, participate in events, and assist adopters.',
+        'STAFF':     '👔 As Staff you can manage pets, review adoption requests, and assist in shelter operations.',
+        'VET':       '🩺 As a Vet you can manage vaccination records and generate health certificates.',
+        'ADMIN':     '⚙️ As Admin you have full access to all features including approvals and user management.'
+    };
+    document.getElementById('role').addEventListener('change', function() {
+        const info = document.getElementById('role-info');
+        const desc = roleDescriptions[this.value];
+        if (desc) {
+            info.textContent = desc;
+            info.style.display = 'block';
+        } else {
+            info.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>

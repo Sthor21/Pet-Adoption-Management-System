@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'volunteer')}">
+<head>
+  <title>Volunteer Dashboard</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Volunteer Portal</div>
+    <h1 class="page-header__title">
+      Welcome back, <span th:text="${#authentication.name}">Volunteer</span>! 👋
+    </h1>
+    <p class="page-header__subtitle">Your contributions make a huge difference for our animals.</p>
+  </div>
+
+  <div class="with-sidebar">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar__header">🤝 Volunteer Menu</div>
+      <nav class="sidebar__nav">
+        <a th:href="@{/volunteer/dashboard}" class="active">🏠 Dashboard</a>
+        <a th:href="@{/volunteer/assigned-pets}">🐾 Assigned Pets</a>
+        <a th:href="@{/volunteer/daily-update}">📝 Daily Pet Update</a>
+        <a th:href="@{/volunteer/events}">📅 Events</a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div>
+
+      <!-- Stats -->
+      <div class="stats-row mb-3">
+        <div class="stat-card">
+          <div class="stat-card__icon">🐾</div>
+          <div class="stat-card__value" th:text="${volunteerStats?.assignedPets ?: '0'}">3</div>
+          <div class="stat-card__label">Assigned Pets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">📝</div>
+          <div class="stat-card__value" th:text="${volunteerStats?.updatesThisWeek ?: '0'}">7</div>
+          <div class="stat-card__label">Updates This Week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">📅</div>
+          <div class="stat-card__value" th:text="${volunteerStats?.upcomingEvents ?: '0'}">2</div>
+          <div class="stat-card__label">Upcoming Events</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__icon">⭐</div>
+          <div class="stat-card__value" th:text="${volunteerStats?.hoursThisMonth ?: '0'}">24</div>
+          <div class="stat-card__label">Hours This Month</div>
+        </div>
+      </div>
+
+      <!-- Assigned Pets Quick View -->
+      <div class="flex items-center justify-between mb-2">
+        <h2 style="font-size:1.1rem; color:var(--clr-primary-d);">🐾 Your Assigned Pets</h2>
+        <a th:href="@{/volunteer/assigned-pets}" class="btn btn--ghost btn--sm">View all →</a>
+      </div>
+
+      <div class="card-grid mb-3">
+        <div class="pet-card animate-up" th:each="p : ${assignedPets}">
+          <div class="pet-card__image" style="height:140px;">
+            <span th:text="${p.type == 'DOG'} ? '🐶' : (${p.type == 'CAT'} ? '🐱' : '🐾')">🐾</span>
+            <span class="pet-status badge badge--green pet-status">Active</span>
+          </div>
+          <div class="pet-card__body">
+            <div class="pet-card__name" th:text="${p.name}">Max</div>
+            <div class="pet-card__meta" th:text="${p.breed}">Labrador</div>
+            <div class="badge badge--yellow mt-1" th:if="${p.updateDue}">📋 Update Due Today</div>
+          </div>
+          <div class="pet-card__footer">
+            <a th:href="@{/volunteer/daily-update(petId=${p.petId})}" class="btn btn--sm btn--secondary">Log Update</a>
+          </div>
+        </div>
+        <div class="card" style="text-align:center; padding:2rem;" th:if="${#lists.isEmpty(assignedPets)}">
+          <p class="text-muted">No pets assigned yet.</p>
+        </div>
+      </div>
+
+      <!-- Upcoming Events -->
+      <div class="flex items-center justify-between mb-2">
+        <h2 style="font-size:1.1rem; color:var(--clr-primary-d);">📅 Upcoming Events</h2>
+        <a th:href="@{/volunteer/events}" class="btn btn--ghost btn--sm">All events →</a>
+      </div>
+
+      <div class="table-wrapper mb-3">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Date</th>
+              <th>Location</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="event : ${upcomingEvents}">
+              <td>
+                <div style="font-weight:600;" th:text="${event.title}">Adoption Drive</div>
+                <div class="text-sm text-muted" th:text="${event.description}">Community adoption fair</div>
+              </td>
+              <td th:text="${#temporals.format(event.eventDate,'dd MMM yyyy')}">15 Feb 2025</td>
+              <td th:text="${event.location}">City Park</td>
+              <td th:text="${event.volunteerRole}">Assistant</td>
+              <td>
+                <span class="badge"
+                      th:classappend="${event.registered} ? 'badge--green' : 'badge--blue'"
+                      th:text="${event.registered} ? 'Registered' : 'Open'">Open</span>
+              </td>
+              <td>
+                <a th:href="@{/volunteer/events/{id}(id=${event.eventId})}" class="btn btn--sm btn--ghost">
+                  <span th:text="${event.registered} ? 'View' : 'Register'">Register</span>
+                </a>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(upcomingEvents)}">
+              <td colspan="6" style="text-align:center; color:var(--clr-muted); padding:1.5rem;">No upcoming events.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Recent Activity -->
+      <h2 style="font-size:1.1rem; color:var(--clr-primary-d); margin-bottom:.75rem;">📋 Recent Updates You Logged</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Pet</th>
+              <th>Date</th>
+              <th>Behavior</th>
+              <th>Feeding</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="log : ${recentLogs}">
+              <td style="font-weight:600;" th:text="${log.petName}">Max</td>
+              <td th:text="${#temporals.format(log.logDate,'dd MMM yyyy')}">05 Jan 2025</td>
+              <td>
+                <span class="badge"
+                      th:classappend="${log.behavior == 'NORMAL'} ? 'badge--green' :
+                                     (${log.behavior == 'ANXIOUS'} ? 'badge--yellow' : 'badge--red')"
+                      th:text="${log.behavior}">NORMAL</span>
+              </td>
+              <td th:text="${log.feedingStatus}">Ate well</td>
+              <td class="text-sm text-muted" th:text="${log.notes}">Playful today</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recentLogs)}">
+              <td colspan="5" style="text-align:center; color:var(--clr-muted); padding:1.5rem;">No recent logs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</main>
+</body>
+</html>

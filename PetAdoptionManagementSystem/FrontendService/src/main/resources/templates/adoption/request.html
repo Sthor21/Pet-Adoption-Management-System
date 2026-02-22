@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'adoption-request')}">
+<head>
+  <title>Adoption Request</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper page-wrapper--narrow animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Adoption</div>
+    <h1 class="page-header__title">Submit Adoption Request</h1>
+    <p class="page-header__subtitle">Fill in the form below to express interest in adopting a pet.</p>
+  </div>
+
+  <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+  <div class="alert alert--error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+
+  <!-- Pet Preview Card (when petId is pre-filled from search) -->
+  <div class="card card--accent-top mb-3" th:if="${selectedPet != null}">
+    <div class="flex items-center gap-2">
+      <span style="font-size:2.5rem;"
+            th:text="${selectedPet.type == 'DOG'} ? '🐶' : (${selectedPet.type == 'CAT'} ? '🐱' : '🐾')">🐾</span>
+      <div>
+        <div style="font-weight:700; font-size:1.05rem;" th:text="${selectedPet.name}">Buddy</div>
+        <div class="text-sm text-muted"
+             th:text="${selectedPet.breed + ' • ID: ' + selectedPet.petId}">Golden Retriever • PET-001</div>
+      </div>
+      <span class="badge badge--green ml-auto" th:text="${selectedPet.adoptionStatus}">AVAILABLE</span>
+    </div>
+  </div>
+
+  <form th:action="@{/adoption/request}" th:object="${adoptionRequest}" method="post" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <!-- Pet & Adopter Info -->
+    <div class="form-section">
+      <div class="form-section__title">🔗 Request Details</div>
+      <div class="form-row">
+        <div class="form-group" th:classappend="${#fields.hasErrors('petId')} ? 'has-error'">
+          <label for="petId">Pet ID <span class="required">*</span></label>
+          <input type="text" id="petId" th:field="*{petId}"
+                 placeholder="e.g. PET-001"
+                 th:readonly="${selectedPet != null}"/>
+          <span class="field-hint">Enter the Pet ID from the Pets page.</span>
+          <span class="field-error" th:if="${#fields.hasErrors('petId')}" th:errors="*{petId}"></span>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('adopterId')} ? 'has-error'">
+          <label for="adopterId">Your Adopter ID <span class="required">*</span></label>
+          <input type="text" id="adopterId" th:field="*{adopterId}"
+                 th:value="${#authentication.principal.adopterId}"
+                 readonly/>
+          <span class="field-hint">Automatically populated from your profile.</span>
+          <span class="field-error" th:if="${#fields.hasErrors('adopterId')}" th:errors="*{adopterId}"></span>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group" th:classappend="${#fields.hasErrors('requestDate')} ? 'has-error'">
+          <label for="requestDate">Preferred Adoption Date <span class="required">*</span></label>
+          <input type="date" id="requestDate" th:field="*{requestDate}"/>
+          <span class="field-error" th:if="${#fields.hasErrors('requestDate')}" th:errors="*{requestDate}"></span>
+        </div>
+        <div class="form-group">
+          <label for="visitType">Preferred Visit Type</label>
+          <select id="visitType" th:field="*{visitType}">
+            <option value="IN_PERSON">In-Person Visit</option>
+            <option value="VIRTUAL">Virtual Meeting</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Adopter Eligibility Info -->
+    <div class="form-section">
+      <div class="form-section__title">🏠 Living Environment</div>
+      <div class="alert alert--info" style="margin-bottom:1rem;">
+        ℹ️ This information will be validated against our eligibility criteria before processing.
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="hasYard">Do you have an outdoor yard/garden?</label>
+          <select id="hasYard" th:field="*{hasYard}">
+            <option value="YES">Yes</option>
+            <option value="NO">No</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="hasOtherPets">Do you currently have other pets?</label>
+          <select id="hasOtherPets" th:field="*{hasOtherPets}">
+            <option value="NO">No</option>
+            <option value="YES">Yes</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group">
+          <label for="hasChildren">Children in household?</label>
+          <select id="hasChildren" th:field="*{hasChildren}">
+            <option value="NO">No</option>
+            <option value="YES">Yes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="experienceLevel">Pet-owning experience</label>
+          <select id="experienceLevel" th:field="*{experienceLevel}">
+            <option value="FIRST_TIME">First-time owner</option>
+            <option value="SOME">Some experience</option>
+            <option value="EXPERIENCED">Experienced owner</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statement of Intent -->
+    <div class="form-section">
+      <div class="form-section__title">📝 Statement of Intent</div>
+      <div class="form-group full" th:classappend="${#fields.hasErrors('adoptionReason')} ? 'has-error'">
+        <label for="adoptionReason">Why do you want to adopt this pet? <span class="required">*</span></label>
+        <textarea id="adoptionReason" th:field="*{adoptionReason}" rows="5"
+                  placeholder="Tell us about your motivation, how you plan to care for the pet, your daily schedule, etc."></textarea>
+        <span class="field-hint">Minimum 100 characters. This helps our team assess your suitability.</span>
+        <span class="field-error" th:if="${#fields.hasErrors('adoptionReason')}" th:errors="*{adoptionReason}"></span>
+      </div>
+    </div>
+
+    <!-- Agreements -->
+    <div class="form-section">
+      <div class="form-section__title">✅ Agreements</div>
+      <div style="display:flex; flex-direction:column; gap:.75rem;">
+        <label style="flex-direction:row; gap:10px; cursor:pointer; font-size:.9rem; font-weight:400; align-items:flex-start;">
+          <input type="checkbox" name="agreeVetCare" required style="margin-top:3px; flex-shrink:0;"/>
+          I agree to provide regular veterinary care and vaccinations for the adopted pet.
+        </label>
+        <label style="flex-direction:row; gap:10px; cursor:pointer; font-size:.9rem; font-weight:400; align-items:flex-start;">
+          <input type="checkbox" name="agreeHomeVisit" required style="margin-top:3px; flex-shrink:0;"/>
+          I consent to a potential home visit from shelter staff as part of the approval process.
+        </label>
+        <label style="flex-direction:row; gap:10px; cursor:pointer; font-size:.9rem; font-weight:400; align-items:flex-start;">
+          <input type="checkbox" name="agreeTerms" required style="margin-top:3px; flex-shrink:0;"/>
+          I have read and agree to the <a href="#" style="color:var(--clr-primary); text-decoration:underline;">Adoption Terms and Conditions</a>.
+        </label>
+      </div>
+    </div>
+
+    <div class="btn-group btn-group--end mt-3">
+      <a th:href="@{/pets}" class="btn btn--ghost">Cancel</a>
+      <button type="submit" class="btn btn--accent btn--lg">💌 Submit Request</button>
+    </div>
+  </form>
+
+</div>
+</main>
+</body>
+</html>

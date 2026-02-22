@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'pets')}">
+<head>
+  <title>Register Pet</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper page-wrapper--narrow animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Pet Management</div>
+    <h1 class="page-header__title">Register New Pet</h1>
+    <p class="page-header__subtitle">Add a new animal to the shelter inventory.</p>
+  </div>
+
+  <!-- Flash messages -->
+  <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+  <div class="alert alert--error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+
+  <form th:action="@{/pets/register}" th:object="${pet}" method="post" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <!-- Basic Info -->
+    <div class="form-section">
+      <div class="form-section__title">🐾 Basic Information</div>
+      <div class="form-row">
+        <div class="form-group" th:classappend="${#fields.hasErrors('name')} ? 'has-error'">
+          <label for="name">Pet Name <span class="required">*</span></label>
+          <input type="text" id="name" th:field="*{name}" placeholder="e.g. Buddy"/>
+          <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('type')} ? 'has-error'">
+          <label for="type">Animal Type <span class="required">*</span></label>
+          <select id="type" th:field="*{type}">
+            <option value="">— Select type —</option>
+            <option value="DOG">Dog</option>
+            <option value="CAT">Cat</option>
+            <option value="RABBIT">Rabbit</option>
+            <option value="BIRD">Bird</option>
+            <option value="HAMSTER">Hamster</option>
+            <option value="OTHER">Other</option>
+          </select>
+          <span class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group" th:classappend="${#fields.hasErrors('breed')} ? 'has-error'">
+          <label for="breed">Breed</label>
+          <input type="text" id="breed" th:field="*{breed}" placeholder="e.g. Golden Retriever"/>
+          <span class="field-error" th:if="${#fields.hasErrors('breed')}" th:errors="*{breed}"></span>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('age')} ? 'has-error'">
+          <label for="age">Age (in months) <span class="required">*</span></label>
+          <input type="number" id="age" th:field="*{age}" min="1" placeholder="e.g. 24"/>
+          <span class="field-hint">Must be greater than 0.</span>
+          <span class="field-error" th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></span>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group" th:classappend="${#fields.hasErrors('gender')} ? 'has-error'">
+          <label for="gender">Gender <span class="required">*</span></label>
+          <select id="gender" th:field="*{gender}">
+            <option value="">— Select —</option>
+            <option value="MALE">Male</option>
+            <option value="FEMALE">Female</option>
+          </select>
+          <span class="field-error" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></span>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('color')} ? 'has-error'">
+          <label for="color">Color / Markings</label>
+          <input type="text" id="color" th:field="*{color}" placeholder="e.g. Brown with white spots"/>
+          <span class="field-error" th:if="${#fields.hasErrors('color')}" th:errors="*{color}"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Status -->
+    <div class="form-section">
+      <div class="form-section__title">💊 Health Status</div>
+      <div class="form-row">
+        <div class="form-group" th:classappend="${#fields.hasErrors('healthStatus')} ? 'has-error'">
+          <label for="healthStatus">Health Status <span class="required">*</span></label>
+          <select id="healthStatus" th:field="*{healthStatus}">
+            <option value="">— Select —</option>
+            <option value="HEALTHY">Healthy</option>
+            <option value="UNDER_TREATMENT">Under Treatment</option>
+            <option value="RECOVERING">Recovering</option>
+            <option value="CRITICAL">Critical</option>
+          </select>
+          <span class="field-error" th:if="${#fields.hasErrors('healthStatus')}" th:errors="*{healthStatus}"></span>
+        </div>
+
+        <div class="form-group" th:classappend="${#fields.hasErrors('vaccinationStatus')} ? 'has-error'">
+          <label for="vaccinationStatus">Vaccination Status <span class="required">*</span></label>
+          <select id="vaccinationStatus" th:field="*{vaccinationStatus}">
+            <option value="">— Select —</option>
+            <option value="FULLY_VACCINATED">Fully Vaccinated</option>
+            <option value="PARTIALLY_VACCINATED">Partially Vaccinated</option>
+            <option value="NOT_VACCINATED">Not Vaccinated</option>
+          </select>
+          <span class="field-error" th:if="${#fields.hasErrors('vaccinationStatus')}" th:errors="*{vaccinationStatus}"></span>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group" th:classappend="${#fields.hasErrors('intakeDate')} ? 'has-error'">
+          <label for="intakeDate">Intake Date <span class="required">*</span></label>
+          <input type="date" id="intakeDate" th:field="*{intakeDate}"/>
+          <span class="field-error" th:if="${#fields.hasErrors('intakeDate')}" th:errors="*{intakeDate}"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="adoptionStatus">Adoption Availability</label>
+          <select id="adoptionStatus" th:field="*{adoptionStatus}">
+            <option value="AVAILABLE">Available</option>
+            <option value="PENDING">Pending</option>
+            <option value="ADOPTED">Adopted</option>
+            <option value="NOT_AVAILABLE">Not Available</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="form-section">
+      <div class="form-section__title">📝 Description</div>
+      <div class="form-group">
+        <label for="description">Pet Description</label>
+        <textarea id="description" th:field="*{description}"
+                  placeholder="Describe the pet's personality, habits, special needs…"></textarea>
+        <span class="field-hint">Help adopters understand this pet's character.</span>
+      </div>
+
+      <div class="form-group mt-2">
+        <label for="specialNeeds">Special Needs / Medical Notes</label>
+        <textarea id="specialNeeds" th:field="*{specialNeeds}"
+                  placeholder="Any ongoing medications, allergies, or care requirements…"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-group btn-group--end mt-3">
+      <a th:href="@{/pets}" class="btn btn--ghost">Cancel</a>
+      <button type="submit" class="btn btn--primary">Register Pet</button>
+    </div>
+  </form>
+
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Admin Dashboard | PawPath</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: topnav}"></div>
+<div class="page-wrapper animate-up">
+
+    <div class="page-header">
+        <div class="page-header__eyebrow">Admin Panel</div>
+        <h1 class="page-header__title">Welcome back, <span th:text="${username}">Admin</span> 👋</h1>
+        <p class="page-header__subtitle">Manage pets, adopters, and adoption approvals from here.</p>
+    </div>
+
+    <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert--error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+
+    <!-- Stats row -->
+    <div class="stats-row animate-up">
+        <div class="stat-card">
+            <div class="stat-card__icon">🐾</div>
+            <div class="stat-card__value" th:text="${petsPage != null ? petsPage.path('totalElements').asText() : '—'}">0</div>
+            <div class="stat-card__label">Total Pets</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__icon">⏳</div>
+            <div class="stat-card__value" th:text="${pendingRequests != null and pendingRequests.isArray() ? pendingRequests.size() : '—'}">0</div>
+            <div class="stat-card__label">Pending Approvals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card__icon">👤</div>
+            <div class="stat-card__value" th:text="${adoptersPage != null ? adoptersPage.path('totalElements').asText() : '—'}">0</div>
+            <div class="stat-card__label">Registered Adopters</div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <h2 class="mb-2" style="font-size:1.15rem;color:var(--clr-primary-d);">Quick Actions</h2>
+    <div class="quick-links mb-3 animate-up">
+        <a th:href="@{/pets}" class="quick-link"><div class="quick-link__icon">🐾</div><div class="quick-link__title">Manage Pets</div><div class="quick-link__desc">Browse, register, edit pets</div></a>
+        <a th:href="@{/pets/register}" class="quick-link"><div class="quick-link__icon">➕</div><div class="quick-link__title">Register Pet</div><div class="quick-link__desc">Add a new animal</div></a>
+        <a th:href="@{/adopters}" class="quick-link"><div class="quick-link__icon">👥</div><div class="quick-link__title">Adopter Registry</div><div class="quick-link__desc">View all adopters</div></a>
+        <a th:href="@{/adoption/approvals}" class="quick-link"><div class="quick-link__icon">✅</div><div class="quick-link__title">Adoption Approvals</div><div class="quick-link__desc">Review pending requests</div></a>
+        <a th:href="@{/medical/vaccinations}" class="quick-link"><div class="quick-link__icon">💉</div><div class="quick-link__title">Vaccinations</div><div class="quick-link__desc">Manage vaccine records</div></a>
+        <a th:href="@{/medical/certificate}" class="quick-link"><div class="quick-link__icon">📜</div><div class="quick-link__title">Health Certificates</div><div class="quick-link__desc">Generate & download</div></a>
+    </div>
+
+    <!-- Pending Requests Table -->
+    <div class="flex items-center justify-between mb-2">
+        <h2 style="font-size:1.1rem;color:var(--clr-primary-d);">⏳ Pending Adoption Requests</h2>
+        <a th:href="@{/adoption/approvals}" class="btn btn--ghost btn--sm">View all →</a>
+    </div>
+    <div class="table-wrapper animate-up" th:if="${pendingRequests != null and pendingRequests.isArray() and pendingRequests.size() > 0}">
+        <table>
+            <thead><tr><th>ID</th><th>Pet</th><th>Adopter ID</th><th>Date</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+            <tbody>
+            <tr th:each="req : ${pendingRequests}">
+                <td style="font-weight:700;" th:text="'#' + ${req.path('requestId').asText()}">—</td>
+                <td th:text="${req.path('petName').asText('Pet #' + req.path('petId').asText())}">—</td>
+                <td th:text="${req.path('adopterId').asText()}">—</td>
+                <td th:text="${req.path('requestDate').asText()}">—</td>
+                <td><span class="badge badge--yellow">PENDING</span></td>
+                <td style="text-align:right;">
+                    <a th:href="@{/adoption/approvals}" class="btn btn--sm btn--primary">Review</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="alert alert--info" th:if="${pendingRequests == null or pendingRequests.size() == 0}">
+        ✅ No pending adoption requests at the moment.
+    </div>
+</div>
+</body>
+</html>

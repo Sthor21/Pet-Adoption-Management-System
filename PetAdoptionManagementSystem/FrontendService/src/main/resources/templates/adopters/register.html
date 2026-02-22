@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'register-adopter')}">
+<head>
+  <title>Register Adopter</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper page-wrapper--narrow animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Adopter Management</div>
+    <h1 class="page-header__title">Register as an Adopter</h1>
+    <p class="page-header__subtitle">Create your adopter profile to start the adoption journey.</p>
+  </div>
+
+  <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+  <div class="alert alert--error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+
+  <form th:action="@{/adopters/register}" th:object="${adopter}" method="post" novalidate>
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <!-- Personal Information -->
+    <div class="form-section">
+      <div class="form-section__title">👤 Personal Information</div>
+      <div class="form-row">
+        <div class="form-group" th:classappend="${#fields.hasErrors('firstName')} ? 'has-error'">
+          <label for="firstName">First Name <span class="required">*</span></label>
+          <input type="text" id="firstName" th:field="*{firstName}" placeholder="Jane"/>
+          <span class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+        </div>
+        <div class="form-group" th:classappend="${#fields.hasErrors('lastName')} ? 'has-error'">
+          <label for="lastName">Last Name <span class="required">*</span></label>
+          <input type="text" id="lastName" th:field="*{lastName}" placeholder="Doe"/>
+          <span class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group" th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'has-error'">
+          <label for="dateOfBirth">Date of Birth <span class="required">*</span></label>
+          <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}"/>
+          <span class="field-error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></span>
+        </div>
+        <div class="form-group" th:classappend="${#fields.hasErrors('idProofType')} ? 'has-error'">
+          <label for="idProofType">ID Proof Type <span class="required">*</span></label>
+          <select id="idProofType" th:field="*{idProofType}">
+            <option value="">— Select —</option>
+            <option value="AADHAR">Aadhar Card</option>
+            <option value="PASSPORT">Passport</option>
+            <option value="DRIVERS_LICENSE">Driver's License</option>
+            <option value="VOTER_ID">Voter ID</option>
+          </select>
+          <span class="field-error" th:if="${#fields.hasErrors('idProofType')}" th:errors="*{idProofType}"></span>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group full" th:classappend="${#fields.hasErrors('idProofNumber')} ? 'has-error'">
+          <label for="idProofNumber">ID Proof Number <span class="required">*</span></label>
+          <input type="text" id="idProofNumber" th:field="*{idProofNumber}" placeholder="Enter ID number"/>
+          <span class="field-error" th:if="${#fields.hasErrors('idProofNumber')}" th:errors="*{idProofNumber}"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="form-section">
+      <div class="form-section__title">📞 Contact Information</div>
+      <div class="form-row">
+        <div class="form-group" th:classappend="${#fields.hasErrors('email')} ? 'has-error'">
+          <label for="email">Email Address <span class="required">*</span></label>
+          <input type="email" id="email" th:field="*{email}" placeholder="jane@example.com"/>
+          <span class="field-hint">Must be unique in the system.</span>
+          <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+        <div class="form-group" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'">
+          <label for="phone">Phone Number <span class="required">*</span></label>
+          <input type="tel" id="phone" th:field="*{phone}" placeholder="+91 9876543210"/>
+          <span class="field-hint">Must be unique in the system.</span>
+          <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Address -->
+    <div class="form-section">
+      <div class="form-section__title">🏠 Address</div>
+      <div class="form-group full mb-2" th:classappend="${#fields.hasErrors('addressLine1')} ? 'has-error'">
+        <label for="addressLine1">Address Line 1 <span class="required">*</span></label>
+        <input type="text" id="addressLine1" th:field="*{addressLine1}" placeholder="Street address"/>
+        <span class="field-error" th:if="${#fields.hasErrors('addressLine1')}" th:errors="*{addressLine1}"></span>
+      </div>
+      <div class="form-group full mb-2">
+        <label for="addressLine2">Address Line 2</label>
+        <input type="text" id="addressLine2" th:field="*{addressLine2}" placeholder="Apartment, suite, floor (optional)"/>
+      </div>
+      <div class="form-row mt-2">
+        <div class="form-group" th:classappend="${#fields.hasErrors('city')} ? 'has-error'">
+          <label for="city">City <span class="required">*</span></label>
+          <input type="text" id="city" th:field="*{city}" placeholder="Bengaluru"/>
+          <span class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></span>
+        </div>
+        <div class="form-group" th:classappend="${#fields.hasErrors('state')} ? 'has-error'">
+          <label for="state">State <span class="required">*</span></label>
+          <input type="text" id="state" th:field="*{state}" placeholder="Karnataka"/>
+          <span class="field-error" th:if="${#fields.hasErrors('state')}" th:errors="*{state}"></span>
+        </div>
+        <div class="form-group" th:classappend="${#fields.hasErrors('pincode')} ? 'has-error'">
+          <label for="pincode">Pincode <span class="required">*</span></label>
+          <input type="text" id="pincode" th:field="*{pincode}" placeholder="560001"/>
+          <span class="field-error" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preferences -->
+    <div class="form-section">
+      <div class="form-section__title">🐾 Adoption Preferences</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="preferredPetType">Preferred Pet Type</label>
+          <select id="preferredPetType" th:field="*{preferredPetType}">
+            <option value="">No preference</option>
+            <option value="DOG">Dog</option>
+            <option value="CAT">Cat</option>
+            <option value="RABBIT">Rabbit</option>
+            <option value="BIRD">Bird</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="housingType">Housing Type <span class="required">*</span></label>
+          <select id="housingType" th:field="*{housingType}">
+            <option value="">— Select —</option>
+            <option value="APARTMENT">Apartment</option>
+            <option value="HOUSE_WITH_YARD">House with Yard</option>
+            <option value="HOUSE_WITHOUT_YARD">House without Yard</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group full mt-2">
+        <label for="additionalNotes">Additional Notes</label>
+        <textarea id="additionalNotes" th:field="*{additionalNotes}"
+                  placeholder="Any additional information about your home environment, experience with pets, etc."></textarea>
+      </div>
+    </div>
+
+    <div class="btn-group btn-group--end mt-3">
+      <a th:href="@{/}" class="btn btn--ghost">Cancel</a>
+      <button type="submit" class="btn btn--primary">Register</button>
+    </div>
+  </form>
+
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Dashboard | PawPath</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: topnav}"></div>
+<div class="page-wrapper animate-up">
+
+    <div class="page-header">
+        <div class="page-header__eyebrow">Adopter Portal</div>
+        <h1 class="page-header__title">Welcome, <span th:text="${username}">Adopter</span> 🐾</h1>
+        <p class="page-header__subtitle">Find your perfect companion and track your adoption journey.</p>
+    </div>
+
+    <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert--error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+
+    <!-- No profile yet -->
+    <div th:if="${noProfile}" class="alert alert--warn" style="margin-bottom:1.5rem;">
+        ⚠️ You haven't set up your adopter profile yet.
+        <a th:href="@{/adopters/register}" class="btn btn--sm btn--primary" style="margin-left:1rem;">Create Profile →</a>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="quick-links mb-3 animate-up">
+        <a th:href="@{/pets}" class="quick-link"><div class="quick-link__icon">🐾</div><div class="quick-link__title">Browse Pets</div><div class="quick-link__desc">Find available animals</div></a>
+        <a th:href="@{/adoption/my-requests}" class="quick-link"><div class="quick-link__icon">📋</div><div class="quick-link__title">My Requests</div><div class="quick-link__desc">Track your applications</div></a>
+        <a th:href="@{/adopters/my-profile}" class="quick-link"><div class="quick-link__icon">👤</div><div class="quick-link__title">My Profile</div><div class="quick-link__desc">Manage your details</div></a>
+        <a th:href="@{/medical/certificate}" class="quick-link"><div class="quick-link__icon">📜</div><div class="quick-link__title">Health Certificate</div><div class="quick-link__desc">View pet health records</div></a>
+    </div>
+
+    <!-- My recent requests -->
+    <div th:if="${myRequests != null and myRequests.isArray() and myRequests.size() > 0}">
+        <div class="flex items-center justify-between mb-2">
+            <h2 style="font-size:1.1rem;color:var(--clr-primary-d);">My Adoption Requests</h2>
+            <a th:href="@{/adoption/my-requests}" class="btn btn--ghost btn--sm">View all →</a>
+        </div>
+        <div class="table-wrapper mb-3">
+            <table>
+                <thead><tr><th>ID</th><th>Pet</th><th>Date</th><th>Status</th><th style="text-align:right;">Action</th></tr></thead>
+                <tbody>
+                <tr th:each="req : ${myRequests}" th:if="${reqStat.index < 3}">
+                    <td style="font-weight:700;" th:text="'#' + ${req.path('requestId').asText()}">—</td>
+                    <td th:text="${req.path('petName').asText('Pet #' + req.path('petId').asText())}">—</td>
+                    <td th:text="${req.path('requestDate').asText()}">—</td>
+                    <td>
+              <span class="badge"
+                    th:classappend="${req.path('status').asText() == 'APPROVED'} ? 'badge--green' : (${req.path('status').asText() == 'REJECTED'} ? 'badge--red' : 'badge--yellow')"
+                    th:text="${req.path('status').asText()}">PENDING</span>
+                    </td>
+                    <td style="text-align:right;">
+                        <a th:href="@{/adoption/my-requests}" class="btn btn--sm btn--ghost">Details</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Available pets -->
+    <h2 class="mb-2" style="font-size:1.1rem;color:var(--clr-primary-d);">🐾 Available Pets</h2>
+    <div class="card-grid animate-up" th:if="${availablePets != null}">
+        <div th:each="pet : ${availablePets.path('content')}" class="pet-card">
+            <div class="pet-card__image">
+                <img th:if="${!pet.path('photoUrl').asText().isEmpty()}" th:src="${pet.path('photoUrl').asText()}" alt="pet photo" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius-sm);"/>
+                <span th:unless="${!pet.path('photoUrl').asText().isEmpty()}"
+                      th:text="${pet.path('petType').asText() == 'Dog'} ? '🐶' : (${pet.path('petType').asText() == 'Cat'} ? '🐱' : '🐾')">🐾</span>
+                <span class="pet-status badge badge--green">AVAILABLE</span>
+            </div>
+            <div class="pet-card__body">
+                <div class="pet-card__name" th:text="${pet.path('petName').asText()}">Pet</div>
+                <div class="pet-card__meta" th:text="${pet.path('petBreed').asText()} + ' • ' + ${pet.path('ageInMonths').asText()} + ' mo'">—</div>
+                <div class="mt-1">
+          <span class="badge"
+                th:classappend="${pet.path('vaccinationStatus').asText() == 'FULLY_VACCINATED'} ? 'badge--green' : 'badge--yellow'"
+                th:text="${pet.path('vaccinationStatus').asText()}">—</span>
+                </div>
+            </div>
+            <div class="pet-card__footer">
+                <span class="text-sm text-muted" th:text="'ID: ' + ${pet.path('petId').asText()}">—</span>
+                <a th:href="@{/adoption/request(petId=${pet.path('petId').asText()})}" class="btn btn--sm btn--accent">Adopt</a>
+            </div>
+        </div>
+    </div>
+    <div class="alert alert--info" th:if="${availablePets == null or availablePets.path('content').size() == 0}">No available pets at the moment.</div>
+</div>
+</body>
+</html>

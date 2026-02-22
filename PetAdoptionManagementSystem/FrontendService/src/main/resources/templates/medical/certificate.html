@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, '')}">
+<head>
+  <title>Health Certificate</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Medical Service</div>
+    <h1 class="page-header__title">Health Certificate</h1>
+    <p class="page-header__subtitle">View and download the official health certificate for a pet.</p>
+  </div>
+
+  <!-- Search -->
+  <div class="card mb-3 no-print">
+    <form th:action="@{/medical/certificate}" method="get" class="flex gap-2 items-center" style="flex-wrap:wrap;">
+      <div class="form-group" style="flex:1; min-width:200px;">
+        <label for="petId">Pet ID</label>
+        <input type="text" id="petId" name="petId" th:value="${param.petId}" placeholder="e.g. PET-001"/>
+      </div>
+      <div style="margin-top:1.4rem;">
+        <button type="submit" class="btn btn--primary">Generate Certificate</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Certificate -->
+  <div th:if="${certificate != null}">
+    <div class="btn-group mb-3 no-print">
+      <button onclick="window.print()" class="btn btn--primary">🖨️ Print / Download PDF</button>
+      <a th:href="@{/medical/certificate/download(petId=${certificate.petId})}" class="btn btn--ghost">⬇️ Download PDF</a>
+    </div>
+
+    <div class="cert-container">
+      <!-- Header -->
+      <div class="cert-logo">🐾 PawPath Animal Shelter</div>
+      <div class="cert-title">Official Pet Health Certificate</div>
+
+      <hr class="divider"/>
+
+      <!-- Certificate Number & Date -->
+      <div class="cert-field-row">
+        <div class="cert-field">
+          <div class="cert-field__label">Certificate No.</div>
+          <div class="cert-field__value" th:text="${certificate.certificateNumber}">CERT-2025-00001</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Issued Date</div>
+          <div class="cert-field__value" th:text="${#temporals.format(certificate.issuedDate,'dd MMMM yyyy')}">01 January 2025</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Valid Until</div>
+          <div class="cert-field__value" th:text="${#temporals.format(certificate.validUntil,'dd MMMM yyyy')}">01 January 2026</div>
+        </div>
+      </div>
+
+      <hr class="divider"/>
+
+      <!-- Pet Info -->
+      <h3 style="font-size:.85rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--clr-primary); margin-bottom:.75rem;">
+        Pet Information
+      </h3>
+
+      <div class="cert-field-row">
+        <div class="cert-field">
+          <div class="cert-field__label">Pet Name</div>
+          <div class="cert-field__value" th:text="${certificate.petName}">Buddy</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Pet ID</div>
+          <div class="cert-field__value" th:text="${certificate.petId}">PET-001</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Species / Breed</div>
+          <div class="cert-field__value" th:text="${certificate.petType + ' / ' + certificate.petBreed}">Dog / Golden Retriever</div>
+        </div>
+      </div>
+
+      <div class="cert-field-row mt-2">
+        <div class="cert-field">
+          <div class="cert-field__label">Age</div>
+          <div class="cert-field__value" th:text="${certificate.petAge + ' months'}">24 months</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Gender</div>
+          <div class="cert-field__value" th:text="${certificate.gender}">Male</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Microchip No.</div>
+          <div class="cert-field__value" th:text="${certificate.microchipNumber ?: 'Not microchipped'}">MC123456789</div>
+        </div>
+      </div>
+
+      <hr class="divider"/>
+
+      <!-- Health Status -->
+      <h3 style="font-size:.85rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--clr-primary); margin-bottom:.75rem;">
+        Health Status
+      </h3>
+
+      <div class="cert-field-row">
+        <div class="cert-field">
+          <div class="cert-field__label">Overall Health</div>
+          <div class="cert-field__value" th:text="${certificate.healthStatus}">HEALTHY</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Vaccination Status</div>
+          <div class="cert-field__value" th:text="${certificate.vaccinationStatus}">FULLY VACCINATED</div>
+        </div>
+        <div class="cert-field">
+          <div class="cert-field__label">Spayed / Neutered</div>
+          <div class="cert-field__value" th:text="${certificate.spayedNeutered} ? 'Yes' : 'No'">Yes</div>
+        </div>
+      </div>
+
+      <hr class="divider"/>
+
+      <!-- Vaccination Summary -->
+      <h3 style="font-size:.85rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--clr-primary); margin-bottom:.75rem;">
+        Vaccination Summary
+      </h3>
+
+      <table style="width:100%; border-collapse:collapse; font-size:.85rem; margin-bottom:1rem;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--clr-border);">
+            <th style="text-align:left; padding:.5rem; color:var(--clr-muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Vaccine</th>
+            <th style="text-align:left; padding:.5rem; color:var(--clr-muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Last Given</th>
+            <th style="text-align:left; padding:.5rem; color:var(--clr-muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Next Due</th>
+            <th style="text-align:left; padding:.5rem; color:var(--clr-muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.05em;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="vac : ${certificate.vaccinations}"
+              style="border-bottom:1px solid var(--clr-border);">
+            <td style="padding:.5rem; font-weight:600;" th:text="${vac.vaccineName}">Rabies</td>
+            <td style="padding:.5rem;" th:text="${#temporals.format(vac.dateGiven,'dd MMM yyyy')}">10 Jan 2025</td>
+            <td style="padding:.5rem;" th:text="${#temporals.format(vac.nextDueDate,'dd MMM yyyy')}">10 Jan 2026</td>
+            <td style="padding:.5rem;">
+              <span th:text="${vac.status}"
+                    th:style="${vac.status == 'CURRENT'} ? 'color:#065F46; font-weight:700;' : 'color:#92400E; font-weight:700;'">
+                CURRENT
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Health Notes -->
+      <div th:if="${certificate.healthNotes != null and !certificate.healthNotes.isEmpty()}">
+        <div class="cert-field__label">Health Notes</div>
+        <p style="font-size:.88rem; margin-top:.3rem; line-height:1.6;" th:text="${certificate.healthNotes}">
+          All vaccinations are current. No known health issues.
+        </p>
+      </div>
+
+      <hr class="divider"/>
+
+      <!-- Signatures -->
+      <div class="cert-signature-row">
+        <div class="cert-sig">
+          <div class="cert-sig__line"></div>
+          <div style="font-size:.85rem; font-weight:600; margin-bottom:3px;" th:text="${certificate.vetName}">Dr. Jane Smith</div>
+          <div class="cert-sig__label">Veterinarian / Medical Officer</div>
+        </div>
+        <div class="cert-sig">
+          <div class="cert-sig__line"></div>
+          <div style="font-size:.85rem; font-weight:600; margin-bottom:3px;" th:text="${certificate.shelterManager}">Admin Officer</div>
+          <div class="cert-sig__label">Shelter Manager</div>
+        </div>
+        <div class="cert-sig">
+          <div style="width:80px; height:80px; border:2px solid var(--clr-primary); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; font-size:.55rem; text-align:center; color:var(--clr-primary); font-weight:700; line-height:1.3;">
+            OFFICIAL<br/>SEAL
+          </div>
+          <div class="cert-sig__label">Shelter Official Seal</div>
+        </div>
+      </div>
+
+      <!-- Footer note -->
+      <p style="text-align:center; font-size:.72rem; color:var(--clr-muted); margin-top:2rem;">
+        This certificate is issued by PawPath Animal Shelter. For verification, contact us at info@pawpath.org
+      </p>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="card" style="text-align:center; padding:3rem;" th:if="${certificate == null}">
+    <div style="font-size:4rem; margin-bottom:1rem;">📜</div>
+    <h3 style="color:var(--clr-muted);">No Certificate Loaded</h3>
+    <p class="text-sm text-muted mt-1">Enter a Pet ID above to generate or view the health certificate.</p>
+  </div>
+
+</div>
+</main>
+</body>
+</html>

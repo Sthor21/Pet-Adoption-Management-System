@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Vet Dashboard | PawPath</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: topnav}"></div>
+<div class="page-wrapper animate-up">
+    <div class="page-header">
+        <div class="page-header__eyebrow">Veterinarian Portal</div>
+        <h1 class="page-header__title">Hello, Dr. <span th:text="${username}">Vet</span> 🩺</h1>
+        <p class="page-header__subtitle">Manage vaccination records and generate health certificates.</p>
+    </div>
+    <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert--error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+    <div class="quick-links mb-3 animate-up">
+        <a th:href="@{/medical/vaccinations}" class="quick-link"><div class="quick-link__icon">💉</div><div class="quick-link__title">Vaccinations</div><div class="quick-link__desc">Add & update records</div></a>
+        <a th:href="@{/medical/certificate}" class="quick-link"><div class="quick-link__icon">📜</div><div class="quick-link__title">Health Certificates</div><div class="quick-link__desc">Generate PDF certificates</div></a>
+        <a th:href="@{/pets}" class="quick-link"><div class="quick-link__icon">🐾</div><div class="quick-link__title">View Pets</div><div class="quick-link__desc">Browse shelter animals</div></a>
+    </div>
+    <h2 class="mb-2" style="font-size:1.1rem;color:var(--clr-primary-d);">🐾 Pets Overview</h2>
+    <div class="card-grid animate-up" th:if="${petsPage != null}">
+        <div th:each="pet : ${petsPage.path('content')}" class="pet-card">
+            <div class="pet-card__image">
+                <span th:text="${pet.path('petType').asText() == 'Dog'} ? '🐶' : (${pet.path('petType').asText() == 'Cat'} ? '🐱' : '🐾')">🐾</span>
+            </div>
+            <div class="pet-card__body">
+                <div class="pet-card__name" th:text="${pet.path('petName').asText()}">Pet</div>
+                <div class="pet-card__meta" th:text="${pet.path('petBreed').asText()}">—</div>
+                <div class="mt-1">
+          <span class="badge"
+                th:classappend="${pet.path('vaccinationStatus').asText() == 'FULLY_VACCINATED'} ? 'badge--green' : 'badge--yellow'"
+                th:text="${pet.path('vaccinationStatus').asText()}">—</span>
+                </div>
+            </div>
+            <div class="pet-card__footer">
+                <a th:href="@{/medical/vaccinations(petId=${pet.path('petId').asText()})}" class="btn btn--sm btn--primary">Vaccinations</a>
+                <a th:href="@{/medical/certificate(petId=${pet.path('petId').asText()})}" class="btn btn--sm btn--ghost">Certificate</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

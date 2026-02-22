@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'volunteer')}">
+<head>
+  <title>Daily Pet Update</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Volunteer — Validation Service</div>
+    <h1 class="page-header__title">Daily Pet Update</h1>
+    <p class="page-header__subtitle">Log behavioral observations and feeding details for your assigned pets.</p>
+  </div>
+
+  <div class="with-sidebar">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__header">🤝 Volunteer Menu</div>
+      <nav class="sidebar__nav">
+        <a th:href="@{/volunteer/dashboard}">🏠 Dashboard</a>
+        <a th:href="@{/volunteer/assigned-pets}">🐾 Assigned Pets</a>
+        <a th:href="@{/volunteer/daily-update}" class="active">📝 Daily Pet Update</a>
+        <a th:href="@{/volunteer/events}">📅 Events</a>
+      </nav>
+    </aside>
+
+    <div>
+      <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+      <div class="alert alert--error"   th:if="${errorMessage}"   th:text="${errorMessage}"></div>
+
+      <!-- Pet Selector -->
+      <div class="card mb-3">
+        <form th:action="@{/volunteer/daily-update}" method="get" class="flex gap-2" style="flex-wrap:wrap; align-items:flex-end;">
+          <div class="form-group" style="flex:1; min-width:200px;">
+            <label for="petId">Select Pet to Update</label>
+            <select id="petId" name="petId" onchange="this.form.submit()">
+              <option value="">— Choose your assigned pet —</option>
+              <option th:each="p : ${assignedPets}"
+                      th:value="${p.petId}"
+                      th:text="${p.name + ' (' + p.petId + ')'}"
+                      th:selected="${param.petId == p.petId}">Max (PET-001)</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <!-- Pet Banner -->
+      <div class="card card--accent-top mb-3" th:if="${pet != null}">
+        <div class="flex items-center gap-2">
+          <span style="font-size:2.5rem;"
+                th:text="${pet.type == 'DOG'} ? '🐶' : (${pet.type == 'CAT'} ? '🐱' : '🐾')">🐶</span>
+          <div>
+            <div style="font-weight:700; font-size:1.1rem;" th:text="${pet.name}">Max</div>
+            <div class="text-sm text-muted" th:text="${pet.breed + ' • ' + pet.age + ' months'}">Labrador • 28 months</div>
+          </div>
+          <div style="margin-left:auto;" th:if="${pet.updatedToday}">
+            <span class="badge badge--green">✅ Already updated today</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Update Form -->
+      <div class="form-section" th:if="${pet != null}">
+        <div class="form-section__title">📝 Today's Observation Log</div>
+
+        <form th:action="@{/volunteer/daily-update/save}" th:object="${petUpdate}" method="post" novalidate>
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+          <input type="hidden" th:field="*{petId}" th:value="${pet.petId}"/>
+          <input type="hidden" th:field="*{volunteerId}" th:value="${#authentication.principal.volunteerId}"/>
+
+          <div class="form-row">
+            <div class="form-group" th:classappend="${#fields.hasErrors('logDate')} ? 'has-error'">
+              <label for="logDate">Date <span class="required">*</span></label>
+              <input type="date" id="logDate" th:field="*{logDate}"/>
+              <span class="field-error" th:if="${#fields.hasErrors('logDate')}" th:errors="*{logDate}"></span>
+            </div>
+            <div class="form-group" th:classappend="${#fields.hasErrors('logTime')} ? 'has-error'">
+              <label for="logTime">Time <span class="required">*</span></label>
+              <input type="text" id="logTime" th:field="*{logTime}" placeholder="e.g. 08:30 AM"/>
+              <span class="field-error" th:if="${#fields.hasErrors('logTime')}" th:errors="*{logTime}"></span>
+            </div>
+          </div>
+
+          <!-- Behavior -->
+          <div class="form-section mt-2" style="background:var(--clr-bg); box-shadow:none;">
+            <div class="form-section__title" style="font-size:.9rem;">🐾 Behavior Observations</div>
+            <div class="form-row">
+              <div class="form-group" th:classappend="${#fields.hasErrors('behavior')} ? 'has-error'">
+                <label for="behavior">Overall Behavior <span class="required">*</span></label>
+                <select id="behavior" th:field="*{behavior}">
+                  <option value="">— Select —</option>
+                  <option value="NORMAL">Normal / Calm</option>
+                  <option value="PLAYFUL">Playful / Energetic</option>
+                  <option value="ANXIOUS">Anxious / Stressed</option>
+                  <option value="LETHARGIC">Lethargic / Tired</option>
+                  <option value="AGGRESSIVE">Aggressive</option>
+                  <option value="SICK">Showing Illness Signs</option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('behavior')}" th:errors="*{behavior}"></span>
+              </div>
+              <div class="form-group" th:classappend="${#fields.hasErrors('activityLevel')} ? 'has-error'">
+                <label for="activityLevel">Activity Level <span class="required">*</span></label>
+                <select id="activityLevel" th:field="*{activityLevel}">
+                  <option value="">— Select —</option>
+                  <option value="HIGH">High</option>
+                  <option value="MODERATE">Moderate</option>
+                  <option value="LOW">Low</option>
+                  <option value="VERY_LOW">Very Low</option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('activityLevel')}" th:errors="*{activityLevel}"></span>
+              </div>
+            </div>
+            <div class="form-group full mt-2">
+              <label for="behaviorNotes">Behavior Details</label>
+              <textarea id="behaviorNotes" th:field="*{behaviorNotes}" rows="3"
+                        placeholder="Describe how the pet behaved today — interactions, reactions, notable observations…"></textarea>
+            </div>
+          </div>
+
+          <!-- Feeding -->
+          <div class="form-section mt-2" style="background:var(--clr-bg); box-shadow:none;">
+            <div class="form-section__title" style="font-size:.9rem;">🍽️ Feeding Report</div>
+            <div class="form-row">
+              <div class="form-group" th:classappend="${#fields.hasErrors('feedingStatus')} ? 'has-error'">
+                <label for="feedingStatus">Feeding Status <span class="required">*</span></label>
+                <select id="feedingStatus" th:field="*{feedingStatus}">
+                  <option value="">— Select —</option>
+                  <option value="ATE_WELL">Ate Well</option>
+                  <option value="ATE_PARTIALLY">Ate Partially</option>
+                  <option value="REFUSED_FOOD">Refused Food</option>
+                  <option value="NOT_FED">Not Fed (provide reason)</option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('feedingStatus')}" th:errors="*{feedingStatus}"></span>
+              </div>
+              <div class="form-group" th:classappend="${#fields.hasErrors('waterIntake')} ? 'has-error'">
+                <label for="waterIntake">Water Intake</label>
+                <select id="waterIntake" th:field="*{waterIntake}">
+                  <option value="">— Select —</option>
+                  <option value="NORMAL">Normal</option>
+                  <option value="EXCESSIVE">Excessive</option>
+                  <option value="LOW">Low</option>
+                  <option value="NONE">None Observed</option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('waterIntake')}" th:errors="*{waterIntake}"></span>
+              </div>
+            </div>
+            <div class="form-row mt-2">
+              <div class="form-group">
+                <label for="foodType">Food Type / Brand</label>
+                <input type="text" id="foodType" th:field="*{foodType}" placeholder="e.g. Royal Canin Adult"/>
+              </div>
+              <div class="form-group">
+                <label for="foodQuantity">Quantity (grams)</label>
+                <input type="number" id="foodQuantity" th:field="*{foodQuantity}" min="0" placeholder="200"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Health Observations -->
+          <div class="form-section mt-2" style="background:var(--clr-bg); box-shadow:none;">
+            <div class="form-section__title" style="font-size:.9rem;">🩺 Health Observations</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="physicalCondition">Physical Condition</label>
+                <select id="physicalCondition" th:field="*{physicalCondition}">
+                  <option value="NORMAL">Normal</option>
+                  <option value="LIMPING">Limping</option>
+                  <option value="SCRATCHING">Excessive Scratching</option>
+                  <option value="VOMITING">Vomiting</option>
+                  <option value="DIARRHEA">Diarrhea</option>
+                  <option value="OTHER">Other — see notes</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="alertLevel">Alert Level</label>
+                <select id="alertLevel" th:field="*{alertLevel}">
+                  <option value="NONE">No Concerns</option>
+                  <option value="MINOR">Minor — monitor</option>
+                  <option value="MODERATE">Moderate — notify staff</option>
+                  <option value="URGENT">Urgent — veterinary attention needed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Photo Upload -->
+          <div class="form-section mt-2" style="background:var(--clr-bg); box-shadow:none;">
+            <div class="form-section__title" style="font-size:.9rem;">📸 Photo (Optional)</div>
+            <div class="form-group">
+              <label for="petPhoto">Upload Today's Photo</label>
+              <input type="file" id="petPhoto" name="petPhoto" accept="image/*"
+                     style="padding:.5rem; border:1.5px dashed var(--clr-border); border-radius:var(--radius-sm); cursor:pointer;"/>
+              <span class="field-hint">JPEG or PNG, max 5MB. Helps adopters and staff track the pet's condition.</span>
+            </div>
+          </div>
+
+          <!-- General Notes -->
+          <div class="form-group full mt-2" th:classappend="${#fields.hasErrors('generalNotes')} ? 'has-error'">
+            <label for="generalNotes">General Notes / Additional Observations</label>
+            <textarea id="generalNotes" th:field="*{generalNotes}" rows="4"
+                      placeholder="Any other observations, incidents, or notes from today's session…"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('generalNotes')}" th:errors="*{generalNotes}"></span>
+          </div>
+
+          <div class="btn-group btn-group--end mt-3">
+            <a th:href="@{/volunteer/assigned-pets}" class="btn btn--ghost">Cancel</a>
+            <button type="submit" class="btn btn--primary btn--lg">📝 Submit Update</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- No pet selected -->
+      <div class="card" style="text-align:center; padding:3rem;" th:if="${pet == null}">
+        <div style="font-size:4rem; margin-bottom:1rem;">📝</div>
+        <h3 style="color:var(--clr-muted);">Select a Pet to Update</h3>
+        <p class="text-sm text-muted mt-1">Choose one of your assigned pets from the dropdown above.</p>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</main>
+</body>
+</html>

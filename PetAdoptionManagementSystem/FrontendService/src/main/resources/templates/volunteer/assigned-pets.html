@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'volunteer')}">
+<head>
+  <title>Assigned Pets</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Volunteer — Pet Service</div>
+    <h1 class="page-header__title">Assigned Pets</h1>
+    <p class="page-header__subtitle">Pets under your care. Keep their records up to date daily.</p>
+  </div>
+
+  <div class="with-sidebar">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__header">🤝 Volunteer Menu</div>
+      <nav class="sidebar__nav">
+        <a th:href="@{/volunteer/dashboard}">🏠 Dashboard</a>
+        <a th:href="@{/volunteer/assigned-pets}" class="active">🐾 Assigned Pets</a>
+        <a th:href="@{/volunteer/daily-update}">📝 Daily Pet Update</a>
+        <a th:href="@{/volunteer/events}">📅 Events</a>
+      </nav>
+    </aside>
+
+    <div>
+      <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+      <!-- Filter -->
+      <div class="flex gap-2 mb-3" style="align-items:center; flex-wrap:wrap;">
+        <form th:action="@{/volunteer/assigned-pets}" method="get">
+          <select name="updateStatus" onchange="this.form.submit()" class="btn btn--ghost">
+            <option value="">All Pets</option>
+            <option value="DUE"     th:selected="${param.updateStatus == 'DUE'}">⚠️ Update Due</option>
+            <option value="UPDATED" th:selected="${param.updateStatus == 'UPDATED'}">✅ Updated Today</option>
+          </select>
+        </form>
+        <span class="text-sm text-muted" th:text="${#lists.size(pets)} + ' pets assigned'">3 pets assigned</span>
+      </div>
+
+      <!-- Pets Grid -->
+      <div class="card-grid">
+        <div class="pet-card animate-up" th:each="p : ${pets}">
+          <div class="pet-card__image">
+            <span th:text="${p.type == 'DOG'} ? '🐶' : (${p.type == 'CAT'} ? '🐱' : (${p.type == 'RABBIT'} ? '🐰' : '🐾'))">🐾</span>
+            <span class="pet-status badge"
+                  th:classappend="${p.updatedToday} ? 'badge--green' : 'badge--yellow'"
+                  th:text="${p.updatedToday} ? '✅ Updated' : '⏰ Due'">Due</span>
+          </div>
+          <div class="pet-card__body">
+            <div class="pet-card__name" th:text="${p.name}">Max</div>
+            <div class="pet-card__meta"
+                 th:text="${p.breed + ' • ' + (p.age / 12 > 0 ? (p.age / 12) + ' yr ' : '') + (p.age % 12) + ' mo'}">
+              Labrador • 2 yr 4 mo
+            </div>
+            <div class="mt-1" style="display:flex; gap:.4rem; flex-wrap:wrap;">
+              <span class="badge"
+                    th:classappend="${p.healthStatus == 'HEALTHY'} ? 'badge--green' :
+                                   (${p.healthStatus == 'UNDER_TREATMENT'} ? 'badge--yellow' : 'badge--red')"
+                    th:text="${p.healthStatus}">HEALTHY</span>
+              <span class="badge badge--blue" th:text="${p.adoptionStatus}">AVAILABLE</span>
+            </div>
+          </div>
+          <div class="pet-card__footer">
+            <a th:href="@{/pets(petId=${p.petId})}" class="btn btn--sm btn--ghost">Details</a>
+            <a th:href="@{/volunteer/daily-update(petId=${p.petId})}" class="btn btn--sm btn--primary">Log Update</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div class="card" style="text-align:center; padding:3rem;" th:if="${#lists.isEmpty(pets)}">
+        <div style="font-size:4rem; margin-bottom:1rem;">🐾</div>
+        <h3 style="color:var(--clr-muted);">No pets assigned</h3>
+        <p class="text-sm text-muted mt-1">Contact the shelter admin to get pets assigned to you.</p>
+      </div>
+
+      <!-- Selected Pet Detail -->
+      <div class="card mt-3" th:if="${selectedPet != null}">
+        <h3 style="margin-bottom:1rem;" th:text="'Details — ' + ${selectedPet.name}">Details</h3>
+        <div class="form-row">
+          <div>
+            <p class="text-sm text-muted font-bold">Breed</p>
+            <p th:text="${selectedPet.breed}">Labrador</p>
+          </div>
+          <div>
+            <p class="text-sm text-muted font-bold">Age</p>
+            <p th:text="${selectedPet.age + ' months'}">28 months</p>
+          </div>
+          <div>
+            <p class="text-sm text-muted font-bold">Health</p>
+            <p th:text="${selectedPet.healthStatus}">Healthy</p>
+          </div>
+          <div>
+            <p class="text-sm text-muted font-bold">Special Needs</p>
+            <p th:text="${selectedPet.specialNeeds ?: 'None'}">None</p>
+          </div>
+        </div>
+        <hr class="divider"/>
+        <div class="btn-group">
+          <a th:href="@{/volunteer/daily-update(petId=${selectedPet.petId})}" class="btn btn--primary">📝 Log Daily Update</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+</body>
+</html>

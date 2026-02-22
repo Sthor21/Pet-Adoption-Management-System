@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In | PawPath</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body class="login-page">
+
+<div class="login-box animate-up">
+  <div class="login-box__logo">🐾 PawPath</div>
+  <div class="login-box__sub">Pet Adoption Management System</div>
+
+  <h2>Welcome back</h2>
+
+  <!-- Error alert -->
+  <div class="alert alert--error" th:if="${param.error}">
+    ⚠️ Invalid username or password. Please try again.
+  </div>
+
+  <!-- Logout confirmation -->
+  <div class="alert alert--success" th:if="${param.logout}">
+    ✅ You have been signed out successfully.
+  </div>
+
+  <!-- Session expired -->
+  <div class="alert alert--warn" th:if="${param.expired}">
+    ⏱ Your session has expired. Please sign in again.
+  </div>
+
+  <form th:action="@{/auth/login}" method="post">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+    <div class="form-group mb-3">
+      <label for="username">Username <span class="required">*</span></label>
+      <input type="text" id="username" name="username"
+             placeholder="Enter your username" autocomplete="username" required/>
+    </div>
+
+    <div class="form-group mb-3">
+      <label for="password">Password <span class="required">*</span></label>
+      <input type="password" id="password" name="password"
+             placeholder="Enter your password" autocomplete="current-password" required/>
+    </div>
+
+    <div class="flex items-center justify-between mb-3">
+      <label style="flex-direction:row; gap:6px; cursor:pointer; font-size:.85rem; font-weight:400;">
+        <input type="checkbox" name="remember-me"/> Remember me
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn--primary btn--block btn--lg">Sign In</button>
+  </form>
+
+  <hr class="divider"/>
+  <p class="text-sm text-muted" style="text-align:center;">
+    Don't have an account? Contact your shelter administrator.
+  </p>
+</div>
+
+</body>
+</html>

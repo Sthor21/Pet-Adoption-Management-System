@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'adopters')}">
+<head>
+  <title>Adopters</title>
+  <link rel="stylesheet" th:href="@{../../static/css/styles.css}"/>
+</head>
+<body>
+<main>
+<div class="page-wrapper animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Admin / Staff — Adopter Management</div>
+    <h1 class="page-header__title">Adopter Registry</h1>
+    <p class="page-header__subtitle">View and manage all registered adopters in the system.</p>
+  </div>
+
+  <div class="alert alert--success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+  <!-- Toolbar -->
+  <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap; gap:1rem;">
+    <form th:action="@{/adopters}" method="get">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="search" name="q" th:value="${param.q}" placeholder="Search by name, email, phone…"/>
+        <button type="submit">Search</button>
+      </div>
+    </form>
+    <div class="flex gap-1">
+      <a th:href="@{/adopters(status='ACTIVE')}" class="btn btn--sm"
+         th:classappend="${param.status == 'ACTIVE'} ? 'btn--primary' : 'btn--ghost'">Active</a>
+      <a th:href="@{/adopters(status='INACTIVE')}" class="btn btn--sm"
+         th:classappend="${param.status == 'INACTIVE'} ? 'btn--primary' : 'btn--ghost'">Inactive</a>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Adopter ID</th>
+          <th>Name</th>
+          <th>Contact</th>
+          <th>Location</th>
+          <th>Preference</th>
+          <th>Status</th>
+          <th>Adoptions</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="a : ${adopters}">
+          <td style="font-weight:700;" th:text="${a.adopterId}">ADO-00001</td>
+          <td>
+            <div style="font-weight:600;" th:text="${a.firstName + ' ' + a.lastName}">Jane Doe</div>
+          </td>
+          <td>
+            <div class="text-sm" th:text="${a.email}">jane@example.com</div>
+            <div class="text-sm text-muted" th:text="${a.phone}">+91 98765 43210</div>
+          </td>
+          <td>
+            <div class="text-sm" th:text="${a.city + ', ' + a.state}">Bengaluru, Karnataka</div>
+          </td>
+          <td>
+            <span class="badge badge--blue" th:if="${a.preferredPetType != null}"
+                  th:text="${a.preferredPetType}">DOG</span>
+            <span class="text-sm text-muted" th:unless="${a.preferredPetType != null}">Any</span>
+          </td>
+          <td>
+            <span class="badge"
+                  th:classappend="${a.status == 'ACTIVE'} ? 'badge--green' : 'badge--red'"
+                  th:text="${a.status}">ACTIVE</span>
+          </td>
+          <td th:text="${a.adoptionCount ?: 0}">2</td>
+          <td style="text-align:right;">
+            <div class="btn-group" style="justify-content:flex-end;">
+              <a th:href="@{/adoption/approval(adopterId=${a.adopterId})}" class="btn btn--sm btn--ghost">Requests</a>
+              <a th:href="@{/adopters/update/{id}(id=${a.adopterId})}" class="btn btn--sm btn--primary">Edit</a>
+            </div>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(adopters)}">
+          <td colspan="8" style="text-align:center; color:var(--clr-muted); padding:2rem;">
+            No adopters found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="flex items-center justify-between mt-3" th:if="${totalPages > 1}">
+    <span class="text-sm text-muted"
+          th:text="'Page ' + ${currentPage} + ' of ' + ${totalPages}">Page 1 of 5</span>
+    <div class="flex gap-1">
+      <a th:href="@{/adopters(page=${currentPage - 1})}" class="btn btn--ghost btn--sm"
+         th:classappend="${currentPage == 1} ? 'btn--ghost' : ''"
+         th:disabled="${currentPage == 1}">← Prev</a>
+      <a th:href="@{/adopters(page=${currentPage + 1})}" class="btn btn--ghost btn--sm"
+         th:disabled="${currentPage == totalPages}">Next →</a>
+    </div>
+  </div>
+
+</div>
+</main>
+</body>
+</html>

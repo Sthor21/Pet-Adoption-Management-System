@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'home')}">
+<head>
+  <title>Home</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper">
+
+  <!-- Hero -->
+  <section class="hero animate-up">
+    <div class="hero__text">
+      <h1>Find Your Perfect<br/>Furry Companion</h1>
+      <p>PawPath connects loving adopters with pets in need. Manage profiles, adoptions, health records, and volunteer activities — all in one place.</p>
+      <div class="hero__cta">
+        <a th:href="@{/pets}" class="btn btn--primary btn--lg">Browse Pets</a>
+        <a th:href="@{/adopters/register}" class="btn btn--ghost btn--lg">Register as Adopter</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Row -->
+  <div class="stats-row animate-up">
+    <div class="stat-card">
+      <div class="stat-card__icon">🐶</div>
+      <div class="stat-card__value" th:text="${stats?.totalPets ?: '—'}">142</div>
+      <div class="stat-card__label">Pets in Shelter</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__icon">🏠</div>
+      <div class="stat-card__value" th:text="${stats?.adopted ?: '—'}">87</div>
+      <div class="stat-card__label">Successfully Adopted</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__icon">👤</div>
+      <div class="stat-card__value" th:text="${stats?.adopters ?: '—'}">214</div>
+      <div class="stat-card__label">Registered Adopters</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__icon">🤝</div>
+      <div class="stat-card__value" th:text="${stats?.volunteers ?: '—'}">38</div>
+      <div class="stat-card__label">Active Volunteers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__icon">💉</div>
+      <div class="stat-card__value" th:text="${stats?.vaccinated ?: '—'}">128</div>
+      <div class="stat-card__label">Vaccinated Pets</div>
+    </div>
+  </div>
+
+  <!-- Quick Access Links by Role -->
+  <h2 class="mb-2" style="font-size:1.2rem; color:var(--clr-primary-d);">Quick Access</h2>
+  <div class="quick-links mb-3 animate-up">
+
+    <!-- All users -->
+    <a th:href="@{/pets}" class="quick-link">
+      <div class="quick-link__icon">🐾</div>
+      <div class="quick-link__title">View Pets</div>
+      <div class="quick-link__desc">Browse available animals</div>
+    </a>
+
+    <!-- Admin / Staff -->
+    <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'',''STAFF'')')}">
+      <a th:href="@{/pets/register}" class="quick-link">
+        <div class="quick-link__icon">➕</div>
+        <div class="quick-link__title">Register Pet</div>
+        <div class="quick-link__desc">Add a new pet profile</div>
+      </a>
+      <a th:href="@{/adopters}" class="quick-link">
+        <div class="quick-link__icon">📋</div>
+        <div class="quick-link__title">Manage Adopters</div>
+        <div class="quick-link__desc">View all adopter profiles</div>
+      </a>
+      <a th:href="@{/adoption/approval}" class="quick-link">
+        <div class="quick-link__icon">✅</div>
+        <div class="quick-link__title">Adoption Approvals</div>
+        <div class="quick-link__desc">Review pending requests</div>
+      </a>
+    </th:block>
+
+    <!-- Adopter -->
+    <th:block th:if="${#authorization.expression('hasRole(''ADOPTER'')')}">
+      <a th:href="@{/adoption/request}" class="quick-link">
+        <div class="quick-link__icon">💌</div>
+        <div class="quick-link__title">Adopt a Pet</div>
+        <div class="quick-link__desc">Submit an adoption request</div>
+      </a>
+      <a th:href="@{/adopters/update}" class="quick-link">
+        <div class="quick-link__icon">✏️</div>
+        <div class="quick-link__title">Update Profile</div>
+        <div class="quick-link__desc">Modify your preferences</div>
+      </a>
+      <a th:href="@{/medical/certificate}" class="quick-link">
+        <div class="quick-link__icon">📜</div>
+        <div class="quick-link__title">Health Certificate</div>
+        <div class="quick-link__desc">View/download pet certificate</div>
+      </a>
+    </th:block>
+
+    <!-- Vet / Staff -->
+    <th:block th:if="${#authorization.expression('hasAnyRole(''VET'',''STAFF'',''ADMIN'')')}">
+      <a th:href="@{/medical/vaccination}" class="quick-link">
+        <div class="quick-link__icon">💉</div>
+        <div class="quick-link__title">Vaccination Records</div>
+        <div class="quick-link__desc">Manage vaccination schedules</div>
+      </a>
+      <a th:href="@{/medical/certificate}" class="quick-link">
+        <div class="quick-link__icon">📜</div>
+        <div class="quick-link__title">Health Certificates</div>
+        <div class="quick-link__desc">Generate health certificates</div>
+      </a>
+    </th:block>
+
+    <!-- Volunteer -->
+    <th:block th:if="${#authorization.expression('hasRole(''VOLUNTEER'')')}">
+      <a th:href="@{/volunteer/dashboard}" class="quick-link">
+        <div class="quick-link__icon">🏅</div>
+        <div class="quick-link__title">Volunteer Dashboard</div>
+        <div class="quick-link__desc">Your tasks and assignments</div>
+      </a>
+      <a th:href="@{/volunteer/assigned-pets}" class="quick-link">
+        <div class="quick-link__icon">🐕</div>
+        <div class="quick-link__title">Assigned Pets</div>
+        <div class="quick-link__desc">Pets under your care</div>
+      </a>
+      <a th:href="@{/volunteer/events}" class="quick-link">
+        <div class="quick-link__icon">📅</div>
+        <div class="quick-link__title">Events</div>
+        <div class="quick-link__desc">Adoption drives & campaigns</div>
+      </a>
+    </th:block>
+
+  </div>
+
+  <!-- Recent Activity (Admin/Staff) -->
+  <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'',''STAFF'')')}">
+    <div class="flex items-center justify-between mb-2">
+      <h2 style="font-size:1.2rem; color:var(--clr-primary-d);">Recent Adoption Requests</h2>
+      <a th:href="@{/adoption/approval}" class="btn btn--ghost btn--sm">View all →</a>
+    </div>
+    <div class="table-wrapper animate-up">
+      <table>
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Adopter</th>
+            <th>Pet</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="req : ${recentRequests}">
+            <td th:text="${req.requestId}">#REQ-001</td>
+            <td th:text="${req.adopterName}">Jane Doe</td>
+            <td th:text="${req.petName}">Buddy</td>
+            <td th:text="${#temporals.format(req.requestDate,'dd MMM yyyy')}">01 Jan 2025</td>
+            <td>
+              <span class="badge"
+                    th:classappend="${req.status == 'PENDING'} ? 'badge--yellow' :
+                                   (${req.status == 'APPROVED'} ? 'badge--green' : 'badge--red')"
+                    th:text="${req.status}">PENDING</span>
+            </td>
+            <td>
+              <a th:href="@{/adoption/approval/{id}(id=${req.requestId})}" class="btn btn--sm btn--primary">Review</a>
+            </td>
+          </tr>
+          <!-- Fallback if empty -->
+          <tr th:if="${#lists.isEmpty(recentRequests)}">
+            <td colspan="6" style="text-align:center; color:var(--clr-muted); padding:2rem;">
+              No recent adoption requests.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </th:block>
+
+</div>
+</main>
+</body>
+</html>

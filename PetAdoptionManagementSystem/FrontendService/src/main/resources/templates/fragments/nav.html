@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LAYOUT FRAGMENT  —  th:replace="~{fragments/nav :: layout(...)}"
+     ══════════════════════════════════════════════════════════ -->
+<div th:fragment="topnav">
+    <nav class="topnav">
+        <a class="topnav__brand" th:href="@{/}"><span class="paw-icon">🐾</span> PawPath</a>
+        <div class="topnav__links">
+
+            <!-- ADMIN / STAFF links -->
+            <a th:if="${role == 'ADMIN' or role == 'STAFF'}" th:href="@{/pets}" th:classappend="${#strings.startsWith(#request.requestURI,'/pets')} ? 'active'">Pets</a>
+            <a th:if="${role == 'ADMIN' or role == 'STAFF'}" th:href="@{/adopters}" th:classappend="${#strings.startsWith(#request.requestURI,'/adopters')} ? 'active'">Adopters</a>
+            <a th:if="${role == 'ADMIN' or role == 'STAFF'}" th:href="@{/adoption/approvals}" th:classappend="${#strings.startsWith(#request.requestURI,'/adoption')} ? 'active'">Approvals</a>
+            <a th:if="${role == 'ADMIN' or role == 'STAFF'}" th:href="@{/medical/vaccinations}" th:classappend="${#strings.startsWith(#request.requestURI,'/medical')} ? 'active'">Medical</a>
+
+            <!-- ADOPTER links -->
+            <a th:if="${role == 'ADOPTER'}" th:href="@{/pets}" th:classappend="${#strings.startsWith(#request.requestURI,'/pets')} ? 'active'">Browse Pets</a>
+            <a th:if="${role == 'ADOPTER'}" th:href="@{/adoption/my-requests}" th:classappend="${#strings.startsWith(#request.requestURI,'/adoption')} ? 'active'">My Requests</a>
+            <a th:if="${role == 'ADOPTER'}" th:href="@{/adopters/my-profile}" th:classappend="${#strings.startsWith(#request.requestURI,'/adopters')} ? 'active'">My Profile</a>
+
+            <!-- VET links -->
+            <a th:if="${role == 'VET'}" th:href="@{/pets}" th:classappend="${#strings.startsWith(#request.requestURI,'/pets')} ? 'active'">Pets</a>
+            <a th:if="${role == 'VET'}" th:href="@{/medical/vaccinations}" th:classappend="${#strings.startsWith(#request.requestURI,'/medical/vacc')} ? 'active'">Vaccinations</a>
+            <a th:if="${role == 'VET'}" th:href="@{/medical/certificate}" th:classappend="${#strings.startsWith(#request.requestURI,'/medical/cert')} ? 'active'">Certificates</a>
+
+            <!-- VOLUNTEER links -->
+            <a th:if="${role == 'VOLUNTEER'}" th:href="@{/pets}" th:classappend="${#strings.startsWith(#request.requestURI,'/pets')} ? 'active'">Pets</a>
+            <a th:if="${role == 'VOLUNTEER'}" th:href="@{/volunteer/dashboard}">Dashboard</a>
+        </div>
+        <div class="topnav__right">
+            <div class="user-badge">
+                <div class="avatar" th:text="${username != null ? username.substring(0,1).toUpperCase() : '?'}">U</div>
+                <span th:text="${username}">user</span>
+            </div>
+            <span class="role-chip"
+                  th:classappend="${role == 'ADMIN'} ? 'admin' : (${role == 'STAFF'} ? 'staff' : (${role == 'ADOPTER'} ? 'adopter' : (${role == 'VOLUNTEER'} ? 'volunteer' : 'vet')))"
+                  th:text="${role}">ROLE</span>
+            <a th:href="@{/auth/logout}" class="btn btn--ghost btn--sm">Sign out</a>
+        </div>
+    </nav>
+</div>
+
+<!-- Full page layout fragment -->
+<html th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title} + ' | PawPath'">PawPath</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" th:href="@{/css/styles.css}"/>
+</head>
+<body>
+<div th:replace="~{fragments/nav :: topnav}"></div>
+<div th:replace="${content}"></div>
+</body>
+</html>
+
+</body>
+</html>

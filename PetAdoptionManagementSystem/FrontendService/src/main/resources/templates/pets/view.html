@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title/text()}, ~{::main}, 'pets')}">
+<head>
+  <title>Pets</title>
+</head>
+<body>
+<main>
+<div class="page-wrapper animate-up">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Shelter Inventory</div>
+    <h1 class="page-header__title">Pets</h1>
+    <p class="page-header__subtitle">Browse all animals or search by Pet ID.</p>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="flex items-center justify-between mb-3" style="flex-wrap:wrap; gap:1rem;">
+    <form th:action="@{/pets}" method="get" class="flex gap-1" style="flex-wrap:wrap; align-items:center;">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="search" name="petId" th:value="${param.petId}"
+               placeholder="Search by Pet ID…"/>
+        <button type="submit">Search</button>
+      </div>
+      <select name="type" th:value="${param.type}" class="btn btn--ghost" style="border-radius:var(--radius-sm);">
+        <option value="">All Types</option>
+        <option value="DOG"    th:selected="${param.type == 'DOG'}">Dog</option>
+        <option value="CAT"    th:selected="${param.type == 'CAT'}">Cat</option>
+        <option value="RABBIT" th:selected="${param.type == 'RABBIT'}">Rabbit</option>
+        <option value="BIRD"   th:selected="${param.type == 'BIRD'}">Bird</option>
+        <option value="OTHER"  th:selected="${param.type == 'OTHER'}">Other</option>
+      </select>
+      <select name="status" th:value="${param.status}" class="btn btn--ghost" style="border-radius:var(--radius-sm);">
+        <option value="">All Statuses</option>
+        <option value="AVAILABLE"  th:selected="${param.status == 'AVAILABLE'}">Available</option>
+        <option value="PENDING"    th:selected="${param.status == 'PENDING'}">Pending</option>
+        <option value="ADOPTED"    th:selected="${param.status == 'ADOPTED'}">Adopted</option>
+      </select>
+    </form>
+
+    <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'',''STAFF'')')}">
+      <a th:href="@{/pets/register}" class="btn btn--primary">➕ Register Pet</a>
+    </th:block>
+  </div>
+
+  <!-- Alert if single pet result -->
+  <div class="alert alert--info" th:if="${pet != null}">
+    Showing details for Pet ID: <strong th:text="${pet.petId}"></strong>
+  </div>
+
+  <!-- Single pet detail card (when searched by ID) -->
+  <div class="card card--accent-top mb-3" th:if="${pet != null}">
+    <div class="flex items-center gap-2 mb-2">
+      <div style="font-size:3.5rem;" th:text="${pet.type == 'DOG'} ? '🐶' : (${pet.type == 'CAT'} ? '🐱' : '🐾')">🐾</div>
+      <div>
+        <h2 style="font-size:1.5rem;" th:text="${pet.name}">Buddy</h2>
+        <div class="text-muted text-sm" th:text="${pet.breed + ' • ' + pet.age + ' months old'}">Golden Retriever • 24 months old</div>
+        <div class="mt-1">
+          <span class="badge"
+                th:classappend="${pet.adoptionStatus == 'AVAILABLE'} ? 'badge--green' :
+                               (${pet.adoptionStatus == 'PENDING'} ? 'badge--yellow' : 'badge--gray')"
+                th:text="${pet.adoptionStatus}">AVAILABLE</span>
+          <span class="badge badge--blue ml-1" th:text="${pet.vaccinationStatus}">VACCINATED</span>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <div class="form-row">
+      <div>
+        <p class="text-sm text-muted font-bold">Health Status</p>
+        <p th:text="${pet.healthStatus}">Healthy</p>
+      </div>
+      <div>
+        <p class="text-sm text-muted font-bold">Gender</p>
+        <p th:text="${pet.gender}">Male</p>
+      </div>
+      <div>
+        <p class="text-sm text-muted font-bold">Intake Date</p>
+        <p th:text="${#temporals.format(pet.intakeDate,'dd MMM yyyy')}">01 Jan 2025</p>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <!-- Vaccination & Health Records from Medical Service -->
+    <h3 style="font-size:1rem; margin-bottom:.75rem;">💉 Vaccination Records</h3>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Vaccine</th>
+            <th>Date Given</th>
+            <th>Next Due</th>
+            <th>Administered By</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="vac : ${pet.vaccinationRecords}">
+            <td th:text="${vac.vaccineName}">Rabies</td>
+            <td th:text="${#temporals.format(vac.dateGiven,'dd MMM yyyy')}">10 Jan 2025</td>
+            <td th:text="${#temporals.format(vac.nextDueDate,'dd MMM yyyy')}">10 Jan 2026</td>
+            <td th:text="${vac.administeredBy}">Dr. Smith</td>
+            <td>
+              <span class="badge"
+                    th:classappend="${vac.status == 'CURRENT'} ? 'badge--green' : 'badge--yellow'"
+                    th:text="${vac.status}">CURRENT</span>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(pet.vaccinationRecords)}">
+            <td colspan="5" style="text-align:center; color:var(--clr-muted);">No vaccination records available.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="btn-group mt-3">
+      <th:block th:if="${#authorization.expression('hasRole(''ADOPTER'')')}">
+        <a th:href="@{/adoption/request(petId=${pet.petId})}" class="btn btn--accent">💌 Request Adoption</a>
+      </th:block>
+      <a th:href="@{/medical/certificate(petId=${pet.petId})}" class="btn btn--ghost">📜 Health Certificate</a>
+      <th:block th:if="${#authorization.expression('hasAnyRole(''ADMIN'',''STAFF'',''VET'')')}">
+        <a th:href="@{/medical/vaccination(petId=${pet.petId})}" class="btn btn--secondary">💉 Manage Vaccinations</a>
+      </th:block>
+    </div>
+  </div>
+
+  <!-- Pet Grid (list all) -->
+  <div class="card-grid" th:if="${pets != null}">
+    <div class="pet-card animate-up" th:each="p : ${pets}">
+      <div class="pet-card__image">
+        <span th:text="${p.type == 'DOG'} ? '🐶' : ${p.type == 'CAT'} ? '🐱' : ${p.type == 'RABBIT'} ? '🐰' : '🐾'">🐾</span>
+        <span class="pet-status badge"
+              th:classappend="${p.adoptionStatus == 'AVAILABLE'} ? 'badge--green' :
+                             (${p.adoptionStatus == 'PENDING'} ? 'badge--yellow' : 'badge--gray')"
+              th:text="${p.adoptionStatus}">AVAILABLE</span>
+      </div>
+      <div class="pet-card__body">
+        <div class="pet-card__name" th:text="${p.name}">Buddy</div>
+        <div class="pet-card__meta" th:text="${p.breed + ' • ' + (p.age / 12) + ' yr ' + (p.age % 12) + ' mo'}">Golden Retriever • 2 yr 0 mo</div>
+        <div class="mt-1">
+          <span class="badge"
+                th:classappend="${p.vaccinationStatus == 'FULLY_VACCINATED'} ? 'badge--blue' : 'badge--yellow'"
+                th:text="${p.vaccinationStatus}">VACCINATED</span>
+          <span class="badge badge--green mt-1" th:text="${p.healthStatus}">HEALTHY</span>
+        </div>
+      </div>
+      <div class="pet-card__footer">
+        <span class="text-sm text-muted">ID: <span th:text="${p.petId}">PET-001</span></span>
+        <a th:href="@{/pets(petId=${p.petId})}" class="btn btn--sm btn--primary">View</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="card" style="text-align:center; padding:3rem;" th:if="${#lists.isEmpty(pets) and pet == null}">
+    <div style="font-size:4rem; margin-bottom:1rem;">🔍</div>
+    <h3 style="color:var(--clr-muted);">No pets found</h3>
+    <p class="text-sm text-muted mt-1">Try adjusting your filters or search term.</p>
+  </div>
+
+</div>
+</main>
+</body>
+</html>
