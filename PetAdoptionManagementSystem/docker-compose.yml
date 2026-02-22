@@ -1,0 +1,280 @@
+
+version: '3.8'
+
+networks:
+  pawpath-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+
+services:
+
+  # ═══════════════════════════════════════════════
+  # MySQL Database
+  # ═══════════════════════════════════════════════
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_USER: pawpath
+      MYSQL_PASSWORD: root123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - pawpath-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ═══════════════════════════════════════════════
+  # Eureka Server (Service Registry)
+  # ═══════════════════════════════════════════════
+  eureka-server:
+    build:
+      context: ./PetAdoptionManagementSystem/EurekaServer
+      dockerfile: Dockerfile
+    container_name: eureka-server
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
+    networks:
+      - pawpath-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8761/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ═══════════════════════════════════════════════
+  # Security Service (port 8086)
+  # ═══════════════════════════════════════════════
+  security-service:
+    build:
+      context: ./PetAdoptionManagementSystem/SecurityService
+      dockerfile: Dockerfile
+    container_name: security-service
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      SERVER_PORT: 8086
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root123
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      JWT_SECRET: pawpath-secret-key-2025-very-long-and-secure-string
+      JWT_EXPIRATION: 86400000
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - pawpath-network
+
+  # ═══════════════════════════════════════════════
+  # Pet Service (port 8081)
+  # ═══════════════════════════════════════════════
+  pet-service:
+    build:
+      context: ./PetAdoptionManagementSystem/PetService
+      dockerfile: Dockerfile
+    container_name: pet-service
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: 8081
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root123
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - pawpath-network
+
+  # ═══════════════════════════════════════════════
+  # Medical Service (port 8082)
+  # ═══════════════════════════════════════════════
+  medical-service:
+    build:
+      context: ./PetAdoptionManagementSystem/MedicalService
+      dockerfile: Dockerfile
+    container_name: medical-service
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      SERVER_PORT: 8082
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root123
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      PET_SERVICE_URL: http://pet-service:8081
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      pet-service:
+        condition: service_started
+    networks:
+      - pawpath-network
+
+  # ═══════════════════════════════════════════════
+  # Adoption Service (port 8083)
+  # ═══════════════════════════════════════════════
+  adoption-service:
+    build:
+      context: ./PetAdoptionManagementSystem/AdoptionService
+      dockerfile: Dockerfile
+    container_name: adoption-service
+    restart: unless-stopped
+    ports:
+      - "8083:8083"
+    environment:
+      SERVER_PORT: 8083
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root123
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      PET_SERVICE_URL: http://pet-service:8081
+      MEDICAL_SERVICE_URL: http://medical-service:8082
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      pet-service:
+        condition: service_started
+      medical-service:
+        condition: service_started
+    networks:
+      - pawpath-network
+
+  # ═══════════════════════════════════════════════
+  # Adopter Service (port 8084)
+  # ═══════════════════════════════════════════════
+  adopter-service:
+    build:
+      context: ./PetAdoptionManagementSystem/AdopterService
+      dockerfile: Dockerfile
+    container_name: adopter-service
+    restart: unless-stopped
+    ports:
+      - "8084:8084"
+    environment:
+      SERVER_PORT: 8084
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root123
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      ADOPTION_SERVICE_URL: http://adoption-service:8083
+    depends_on:
+      mysql:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      adoption-service:
+        condition: service_started
+    networks:
+      - pawpath-network
+
+  # ═══════════════════════════════════════════════
+  # Validation Service (port 8085)
+  # ═══════════════════════════════════════════════
+  validation-service:
+    build:
+      context: ./PetAdoptionManagementSystem/ValidationService
+      dockerfile: Dockerfile
+    container_name: validation-service
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      SERVER_PORT: 8085
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      PET_SERVICE_URL: http://pet-service:8081
+      ADOPTER_SERVICE_URL: http://adopter-service:8084
+      ADOPTION_SERVICE_URL: http://adoption-service:8083
+      MEDICAL_SERVICE_URL: http://medical-service:8082
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      pet-service:
+        condition: service_started
+      adopter-service:
+        condition: service_started
+    networks:
+      - pawpath-network
+
+  # ═══════════════════════════════════════════════
+  # API Gateway (port 8080)
+  # ═══════════════════════════════════════════════
+  api-gateway:
+    build:
+      context: ./PetAdoptionManagementSystem/ApiGateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      security-service:
+        condition: service_started
+      pet-service:
+        condition: service_started
+      medical-service:
+        condition: service_started
+      adoption-service:
+        condition: service_started
+      adopter-service:
+        condition: service_started
+      validation-service:
+        condition: service_started
+    networks:
+      - pawpath-network
+
+  # ═══════════════════════════════════════════════
+  # Frontend Service (port 8087)
+  # ═══════════════════════════════════════════════
+  frontend-service:
+    build:
+      context: ./PetAdoptionManagementSystem/FrontendService
+      dockerfile: Dockerfile
+    container_name: frontend-service
+    restart: unless-stopped
+    ports:
+      - "8087:8087"
+    environment:
+      SERVER_PORT: 8087
+      GATEWAY_URL: http://api-gateway:8080
+    depends_on:
+      api-gateway:
+        condition: service_started
+    networks:
+      - pawpath-network
